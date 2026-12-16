@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "ResourceShare",
+    "slug": "resourceshare",
+    "version": "1.0.0",
+    "userInterfaceStyle": "automatic",
+    "scheme": "resourceshare",
+    "ios": {
+      "bundleIdentifier": "com.resourceshare.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.resourceshare.app"
+    },
+    "plugins": [
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ResourceShare utilise votre photothèque pour illustrer vos annonces et votre entreprise.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png",
+    "web": {
+      "favicon": "./assets/icon.png"
+    }
+  }
+}
