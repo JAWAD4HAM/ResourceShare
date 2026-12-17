@@ -6,7 +6,8 @@ import { useAction, useApp, useLoad } from './app-state';
 import { Dates, validDates } from './catalog';
 import { mad, states } from './theme';
 import type { Condition, Need, Resource, Route, User } from './types';
-import { Button, amount, Entry, ErrorLine, Field, Page, Panel, Pending, Photo, Select, Status, Title, ui } from './ui';
+import { Button, amount, Entry, ErrorLine, Field, Page, Panel, Pending, Photo, Select, Status, Title, WorkspaceHeader, ui,
+  useContentWidth } from './ui';
 
 export function SignIn({ register, next }: { register?: boolean; next?: Route }) {
   const { call, authenticate, online } = useApp();
@@ -18,48 +19,53 @@ export function SignIn({ register, next }: { register?: boolean; next?: Route })
   const [visible, show] = useState(false);
   const action = useAction();
   return <Page narrow>
-    <Title description={create ? 'Créez un compte pour louer et partager du matériel professionnel.' : 'Retrouvez vos annonces, réservations et offres.'}>
-      {create ? 'Créer un compte entreprise' : 'Se connecter'}
-    </Title>
     <View style={ui.form}>
-      {create && <>
-        <Field label="Nom complet" value={name} onChangeText={setName} maxLength={100} autoCapitalize="words" error={action.field === 'name'} />
-        <Field label="Nom de l’entreprise" value={company} onChangeText={setCompany} maxLength={120} error={action.field === 'company'} />
-      </>}
-      <Field label="Adresse e-mail" autoComplete="email" keyboardType="email-address" autoCapitalize="none" maxLength={254}
-        value={email} onChangeText={setEmail} error={action.field === 'email'} />
-      <Field label="Mot de passe" secureTextEntry={!visible} autoComplete={create ? 'new-password' : 'current-password'}
-        autoCapitalize="none" value={secret} onChangeText={setSecret} maxLength={128} error={action.field === 'password'}
-        right={<TextInput.Icon icon={visible ? 'eye-off-outline' : 'eye-outline'}
-          accessibilityLabel={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onPress={() => show(!visible)} />} />
-      {create && <Text variant="bodySmall">12 caractères minimum.</Text>}
-      <ErrorLine error={action.error} />
-      <Button mode="contained" disabled={!online || action.busy || !email || !secret || (create && (name.trim().length < 2 || company.trim().length < 2 || secret.length < 12))}
-        loading={action.busy} onPress={() => void action.run(async () => {
-          const result = await call<{ token: string; user: User }>(create ? '/auth/register' : '/auth/login', {
-            method: 'POST', data: create ? { email, password: secret, name, company } : { email, password: secret },
-          });
-          await authenticate(result.token, result.user, next);
-        })}>{create ? 'Créer mon compte' : 'Me connecter'}</Button>
-      <Button onPress={() => setCreate(!create)}>{create ? 'J’ai déjà un compte' : 'Créer un compte entreprise'}</Button>
+      <Panel>
+        <Title description={create ? 'Créez un compte pour louer et partager du matériel professionnel.' : 'Accédez à votre espace ResourceShare.'}>
+          {create ? 'Créer un compte entreprise' : 'Se connecter'}
+        </Title>
+        {create && <>
+          <Field label="Nom complet" value={name} onChangeText={setName} maxLength={100} autoCapitalize="words" error={action.field === 'name'} />
+          <Field label="Nom de l’entreprise" value={company} onChangeText={setCompany} maxLength={120} error={action.field === 'company'} />
+        </>}
+        <Field label="Adresse e-mail" autoComplete="email" keyboardType="email-address" autoCapitalize="none" maxLength={254}
+          value={email} onChangeText={setEmail} error={action.field === 'email'} />
+        <Field label="Mot de passe" secureTextEntry={!visible} autoComplete={create ? 'new-password' : 'current-password'}
+          autoCapitalize="none" value={secret} onChangeText={setSecret} maxLength={128} error={action.field === 'password'}
+          right={<TextInput.Icon icon={visible ? 'eye-off-outline' : 'eye-outline'}
+            accessibilityLabel={visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onPress={() => show(!visible)} />} />
+        {create && <Text variant="bodySmall">12 caractères minimum.</Text>}
+        <ErrorLine error={action.error} />
+        <Button mode="contained" disabled={!online || action.busy || !email || !secret || (create && (name.trim().length < 2 || company.trim().length < 2 || secret.length < 12))}
+          loading={action.busy} onPress={() => void action.run(async () => {
+            const result = await call<{ token: string; user: User }>(create ? '/auth/register' : '/auth/login', {
+              method: 'POST', data: create ? { email, password: secret, name, company } : { email, password: secret },
+            });
+            await authenticate(result.token, result.user, next);
+          })}>{create ? 'Créer mon compte' : 'Me connecter'}</Button>
+        <Button onPress={() => setCreate(!create)}>{create ? 'J’ai déjà un compte' : 'Créer un compte entreprise'}</Button>
+      </Panel>
     </View>
   </Page>;
 }
 
 export function Publication() {
   const { requireCompany, online } = useApp();
-  return <Page narrow>
-    <Title description="Mettez du matériel à disposition ou trouvez une réponse à votre besoin.">Publier</Title>
-    <Panel>
-      <Text variant="titleLarge">Une ressource à louer</Text>
-      <Text>Ajoutez votre équipement, ses photos, son tarif et ses disponibilités au catalogue.</Text>
-      <Button mode="contained" icon="plus" disabled={!online} onPress={() => requireCompany({ screen: 'resourceForm' })}>Publier une ressource</Button>
-    </Panel>
-    <Panel>
-      <Text variant="titleLarge">Un besoin de matériel</Text>
-      <Text>Indiquez les dates et le budget de la location pour recevoir des offres.</Text>
-      <Button mode="outlined" icon="clipboard-text-outline" disabled={!online} onPress={() => requireCompany({ screen: 'needForm' })}>Publier un besoin</Button>
-    </Panel>
+  const wide = useContentWidth() >= 650;
+  return <Page>
+    <Title description="Mettez du matériel à disposition ou recherchez un équipement.">Publier</Title>
+    <View style={[ui.section, wide && { flexDirection: 'row', alignItems: 'flex-start' }]}>
+      <View style={wide && { flex: 1 }}><Panel>
+        <Text variant="titleLarge">Une ressource à louer</Text>
+        <Text>Ajoutez votre équipement, ses photos, son tarif et ses disponibilités au catalogue.</Text>
+        <Button mode="contained" icon="plus" disabled={!online} onPress={() => requireCompany({ screen: 'resourceForm' })}>Publier une ressource</Button>
+      </Panel></View>
+      <View style={wide && { flex: 1 }}><Panel>
+        <Text variant="titleLarge">Un besoin de matériel</Text>
+        <Text>Indiquez les dates et le budget de la location pour recevoir des offres.</Text>
+        <Button mode="outlined" icon="clipboard-text-outline" disabled={!online} onPress={() => requireCompany({ screen: 'needForm' })}>Publier un besoin</Button>
+      </Panel></View>
+    </View>
   </Page>;
 }
 
@@ -204,11 +210,18 @@ export function MyResources() {
   const action = useAction();
   return <Page narrow>
     <Title>Mes annonces</Title>
-    <Button mode="contained" icon="plus" disabled={!online} onPress={() => open({ screen: 'resourceForm' })}>Nouvelle ressource</Button>
+    <Button mode="contained" icon="plus" style={{ alignSelf: 'flex-start' }} disabled={!online}
+      onPress={() => open({ screen: 'resourceForm' })}>Nouvelle ressource</Button>
     <Pending error={list.error} loading={list.loading} refresh={list.reload} empty="Vous n’avez pas encore publié d’annonce">
       {list.data?.length ? <View style={ui.stack}>{list.data.map((item) => <Panel key={item.id}>
-        <View style={ui.spread}><Text variant="titleMedium" style={{ flexShrink: 1 }}>{item.title}</Text><Status value={item.status} /></View>
-        <Text style={{ color: colors.onSurfaceVariant }}>{mad(item.daily_price)} / jour · {item.quantity} unité(s)</Text>
+        <View style={[ui.row, { alignItems: 'flex-start', flexWrap: 'nowrap', gap: 12 }]}>
+          <View style={{ width: 68, borderRadius: 10, overflow: 'hidden' }}><Photo path={item.photos[0]} ratio={1} /></View>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text variant="titleMedium" style={{ fontWeight: '700' }}>{item.title}</Text>
+            <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>{mad(item.daily_price)} / jour · {item.quantity} unité(s)</Text>
+            <Status value={item.status} />
+          </View>
+        </View>
         {['published', 'archived'].includes(item.status) && <View style={ui.row}>
           <Button disabled={!online || action.busy} onPress={() => open({ screen: 'resourceForm', item })}>Modifier</Button>
           <Button disabled={!online || action.busy} onPress={() => confirm(item.status === 'published' ? 'Archiver l’annonce ?' : 'Republier l’annonce ?',
@@ -228,7 +241,7 @@ export function Profile() {
   const { user, online, open, logout, confirm, preference, setPreference } = useApp();
   const action = useAction();
   return <Page narrow>
-    <Title description={user?.company || undefined}>{user?.name || 'Profil'}</Title>
+    {user ? <WorkspaceHeader title={user.name} context={user.company || undefined} icon="account-circle-outline" /> : <Title>Profil</Title>}
     {user ? <>
       <View>
         <Entry icon="account-circle-outline" title="Compte et entreprise" description="Coordonnées, présentation et logo"

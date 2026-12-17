@@ -4,28 +4,33 @@ ResourceShare est une application de location de matériel entre entreprises. Un
 
 ## Démarrage
 
-Le projet nécessite Node.js 22.13 ou plus récent, npm et MySQL 8.0 ou 8.4. Pour l’application mobile, utilisez Expo Go compatible avec le SDK 57 ou un client de développement Expo.
+Le projet nécessite npm, MySQL 8.0 ou 8.4 et une version compatible de Node.js (22 à partir de 22.13, 24 à partir de 24.3, ou 26 et versions ultérieures). Pour l’application mobile, utilisez Expo Go compatible avec le SDK 58 ou un client de développement Expo compilé avec le SDK 58.
 
-Installez les dépendances et copiez les fichiers d’environnement depuis la racine du dépôt.
+Installez les dépendances depuis la racine du dépôt. Si le téléchargement est interrompu par `ECONNRESET`, relancez avec `npm ci --prefer-offline`.
 
 ```sh
 npm ci
-cp server/.env.example server/.env
-cp mobile/.env.example mobile/.env
 ```
 
-Créez la base dans MySQL avec un compte habilité. Utilisez le même mot de passe dans la commande SQL et dans `server/.env`.
+Une fois l’installation terminée, créez les fichiers d’environnement manquants.
+
+```sh
+test -e server/.env || cp server/.env.example server/.env
+test -e mobile/.env || cp mobile/.env.example mobile/.env
+```
+
+Pour un serveur MySQL local sous Linux ou macOS, renseignez `DB_SOCKET` dans `server/.env`. Sous Ubuntu, le chemin par défaut est `/var/run/mysqld/mysqld.sock`. Vous pouvez vérifier le chemin dans MySQL avec `SHOW VARIABLES LIKE 'socket';`.
+
+Créez la base et le compte de développement avec un administrateur MySQL. Remplacez `change-this-local-password` par le même mot de passe dans la commande SQL et dans `DB_PASSWORD`. Si le compte existe déjà, utilisez son mot de passe dans `server/.env`.
 
 ```sql
-CREATE DATABASE resourceshare CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE USER 'resourceshare'@'127.0.0.1' IDENTIFIED BY 'choisissez-un-mot-de-passe-local';
-GRANT ALL PRIVILEGES ON resourceshare.* TO 'resourceshare'@'127.0.0.1';
+CREATE DATABASE IF NOT EXISTS resourceshare CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER IF NOT EXISTS 'resourceshare'@'localhost' IDENTIFIED BY 'change-this-local-password';
+GRANT ALL PRIVILEGES ON resourceshare.* TO 'resourceshare'@'localhost';
 ```
 
 ```sh
-npm run db:setup
-npm run db:seed
-npm run api
+npm run db:setup && npm run db:seed && npm run api
 ```
 
 Lancez Expo dans un second terminal.
@@ -33,6 +38,8 @@ Lancez Expo dans un second terminal.
 ```sh
 npm run mobile
 ```
+
+Si la configuration de votre base de développement locale est accessible via `.mysql/my.cnf`, relancez MySQL après un redémarrage du poste avec `mysqld --defaults-file="$(realpath .mysql/my.cnf)" --daemonize` depuis la racine du dépôt.
 
 - Sur un téléphone physique, indiquez `EXPO_PUBLIC_API_URL=http://<IP-du-poste>:4000` dans `mobile/.env`, puis ouvrez le QR code depuis le même réseau local.
 - Pour un émulateur Android, utilisez `http://10.0.2.2:4000`. Pour un simulateur iOS, utilisez `http://localhost:4000`.

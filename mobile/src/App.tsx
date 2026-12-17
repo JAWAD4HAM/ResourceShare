@@ -1,18 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState as Lifecycle, BackHandler, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View,
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, AppState as Lifecycle, BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, StyleSheet, View,
   useColorScheme, useWindowDimensions } from 'react-native';
-import { ActivityIndicator, Appbar, Dialog, Icon, PaperProvider, Portal, Snackbar, Text, useTheme } from 'react-native-paper';
+import { ActivityIndicator, Appbar, Dialog, Drawer, Icon, PaperProvider, Portal, Snackbar, Text, useTheme } from 'react-native-paper';
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
 import NetInfo from '@react-native-community/netinfo';
 import { api, ApiError, mediaUri, readToken, writeToken, type Request } from './api';
 import { AppContext, type Preference, useApp } from './app-state';
 import { cachedResources, readCache, rememberSearch, syncCachedResources, writeCache } from './local';
-import { dark, light } from './theme';
-import { Activity, NeedDetails, Notifications, OfferDetails, ReservationDetails } from './activity';
+import { brand, dark, light } from './theme';
+import { Activity, CompanyWorkspace, NeedDetails, Notifications, OfferDetails, ReservationDetails } from './activity';
 import { Administration } from './admin';
 import { Catalog, CompanyDetails, Favorites, Home, Recent, ResourceDetails } from './catalog';
 import { EditProfile, MyResources, NeedForm, PasswordForm, Profile, Publication, ResourceForm, SignIn } from './forms';
-import { Button, ui } from './ui';
+import { Button, ConnectionNotice, layout, ui } from './ui';
 import type { Category, Filters, Resource, Route, Tab, User } from './types';
 
 const destinations: { name: Tab; label: string; icon: string; focused: string }[] = [
@@ -167,7 +167,7 @@ export default function App() {
           setStack((previous) => {
             if (account.role === 'admin') return [root];
             if (next?.screen === 'tab') return [next];
-            if (!next) return [{ screen: 'tab', name: 'profile' }];
+            if (!next) return [root];
             const before = previous.slice(0, -1);
             const prior = before[before.length - 1];
             if (next.screen === 'resource' && prior?.screen === 'resource' && next.id === prior.id) return [...before.slice(0, -1), next];
@@ -185,9 +185,13 @@ export default function App() {
           void writeCache('appearance', value).catch(() => feedback('Préférence non enregistrée sur cet appareil.'));
         },
       }}>
+        <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} />
         <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
           {loading ? <ActivityIndicator style={{ margin: 'auto' }} accessibilityLabel="Chargement de ResourceShare" /> :
-            <Shell stack={stack} filters={filters} catalogKey={catalogKey} />}
+            <Shell stack={stack} filters={filters} catalogKey={catalogKey}
+              feedbackBar={<Snackbar visible={Boolean(message)} duration={3800} onDismiss={() => feedback('')}
+                wrapperStyle={{ width: '100%', maxWidth: 560, alignSelf: 'center' }}
+                action={{ label: 'Fermer', onPress: () => feedback('') }}>{message}</Snackbar>} />}
         </SafeAreaView>
         <Portal>
           <Dialog visible={Boolean(dialog)} onDismiss={() => setDialog(undefined)}>
@@ -199,66 +203,65 @@ export default function App() {
             </Dialog.Actions>
           </Dialog>
         </Portal>
-        <Snackbar visible={Boolean(message)} duration={3800} onDismiss={() => feedback('')}
-          action={{ label: 'Fermer', onPress: () => feedback('') }}>{message}</Snackbar>
       </AppContext.Provider>
     </PaperProvider>
   </SafeAreaProvider>;
 }
 
-function Shell({ stack, filters, catalogKey }: { stack: Route[]; filters: Filters; catalogKey: number }) {
+function Shell({ stack, filters, catalogKey, feedbackBar }: {
+  stack: Route[]; filters: Filters; catalogKey: number; feedbackBar: ReactNode;
+}) {
   const route = stack[stack.length - 1];
   const backable = stack.length > 1;
-  const { user, back, open, go, online, checkConnection, requireCompany } = useApp();
+  const { user, back, open } = useApp();
   const { colors, dark: night } = useTheme();
   const { width } = useWindowDimensions();
-  const rail = width >= 840;
-  const admin = user?.role === 'admin';
+  const rail = width >= layout.medium;
+  const expanded = width >= layout.expanded;
   const active = stack[0].screen === 'tab' ? stack[0].name : undefined;
+  if (user?.role === 'admin') return <View style={{ flex: 1 }}><Administration />{feedbackBar}</View>;
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <Appbar.Header statusBarHeight={0} style={{ backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.outlineVariant }}>
-      {backable && !admin ? <Appbar.BackAction style={ui.iconTarget} onPress={back} accessibilityLabel="Retour" /> :
-        <View accessible={false} style={[styles.logo, { backgroundColor: night ? colors.primaryContainer : '#142d48' }]}>
-          <Icon source="cube-outline" size={22} color={night ? colors.onPrimaryContainer : '#8ae4d2'} />
+      {backable ? <Appbar.BackAction style={ui.iconTarget} onPress={back} accessibilityLabel="Retour" /> :
+        <View accessible={false} style={[styles.logo, { backgroundColor: night ? colors.primaryContainer : brand.hero }]}>
+          <Icon source="cube-outline" size={22} color={night ? colors.onPrimaryContainer : brand.heroAccent} />
         </View>}
-      <Appbar.Content title={backable && route.screen !== 'tab' && !admin ? subtitles[route.screen] : 'ResourceShare'}
-        titleStyle={{ fontSize: 20, fontWeight: '800', color: colors.onSurface }} />
-      {!admin && !backable && <>
-        <Appbar.Action style={ui.iconTarget} icon="heart-outline" accessibilityLabel="Favoris" onPress={() => requireCompany({ screen: 'favorites' })} />
-        {user ? <Appbar.Action style={ui.iconTarget} icon="bell-outline" accessibilityLabel="Notifications" onPress={() => open({ screen: 'notifications' })} /> :
-          <Appbar.Action style={ui.iconTarget} icon="account-circle-outline" accessibilityLabel="Profil et connexion" onPress={() => go('profile')} />}
+      <Appbar.Content title={<Text variant="titleLarge" numberOfLines={1} style={{ fontWeight: '700' }}>
+        {backable && route.screen !== 'tab' ? subtitles[route.screen] : 'ResourceShare'}
+      </Text>} />
+      {!backable && user && <>
+        <Appbar.Action style={ui.iconTarget} icon="heart-outline" accessibilityLabel="Favoris" onPress={() => open({ screen: 'favorites' })} />
+        <Appbar.Action style={ui.iconTarget} icon="bell-outline" accessibilityLabel="Notifications" onPress={() => open({ screen: 'notifications' })} />
       </>}
     </Appbar.Header>
-    {!online && <View style={[styles.offline, { backgroundColor: colors.tertiaryContainer }]}>
-      <Icon source="wifi-off" size={18} color={colors.onTertiaryContainer} />
-      <Text style={{ flex: 1, color: colors.onTertiaryContainer }} accessibilityLiveRegion="polite">
-        Hors ligne · Les prix et les disponibilités peuvent avoir changé.
-      </Text>
-      <Button textColor={colors.onTertiaryContainer} accessibilityLabel="Vérifier la connexion" onPress={() => void checkConnection()}>Réessayer</Button>
-    </View>}
+    <ConnectionNotice />
     <View style={{ flex: 1, flexDirection: 'row' }}>
-      {!admin && rail && <Navigation active={active} rail />}
+      {rail && <Navigation active={active} rail expanded={expanded} />}
       <View style={{ flex: 1, minWidth: 0 }}>
-        {admin ? <Administration /> : stack.map((entry, index) => {
+        {stack.map((entry, index) => {
           const foreground = index === stack.length - 1;
           return <View key={index} style={{ flex: 1, display: foreground ? 'flex' : 'none' }}
             accessibilityElementsHidden={!foreground} importantForAccessibility={foreground ? 'auto' : 'no-hide-descendants'}>
             <Screen route={entry} filters={filters} catalogKey={catalogKey} />
           </View>;
         })}
+        {feedbackBar}
       </View>
     </View>
-    {!admin && !rail && !backable && <Navigation active={active} />}
+    {!rail && !backable && <Navigation active={active} />}
   </KeyboardAvoidingView>;
 }
 
-function Navigation({ active, rail }: { active?: Tab; rail?: boolean }) {
-  const { go } = useApp();
+function Navigation({ active, rail, expanded }: { active?: Tab; rail?: boolean; expanded?: boolean }) {
+  const { go, user } = useApp();
   const { colors } = useTheme();
-  return <View accessibilityRole="tablist" accessibilityLabel="Navigation principale" style={[rail ? styles.rail : styles.bar,
-    { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
-    {destinations.map((item) => {
-      const selected = active === item.name;
+  const items = destinations.map((destination) => {
+      const item = destination.name === 'home' && user
+        ? { ...destination, label: expanded ? 'Espace entreprise' : 'Espace pro', icon: 'view-dashboard-outline', focused: 'view-dashboard' }
+        : destination;
+      const selected = item.name === active;
+      if (expanded) return <Drawer.Item key={item.name} label={item.label} icon={selected ? item.focused : item.icon}
+        active={selected} onPress={() => go(item.name)} />;
       return <Pressable key={item.name} accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{ selected }}
         onPress={() => go(item.name)} style={({ pressed }) => [styles.destination, !rail && { flex: 1 },
           { backgroundColor: pressed ? colors.surfaceVariant : undefined }]}>
@@ -268,15 +271,19 @@ function Navigation({ active, rail }: { active?: Tab; rail?: boolean }) {
         <Text variant="labelMedium" style={{ textAlign: 'center', color: selected ? colors.onSurface : colors.onSurfaceVariant,
           fontWeight: selected ? '700' : '500' }}>{item.label}</Text>
       </Pressable>;
-    })}
-  </View>;
+    });
+  const background = { backgroundColor: colors.elevation.level1, borderColor: colors.outlineVariant };
+  return rail ? <ScrollView accessibilityLabel="Navigation principale" style={[styles.rail, background,
+    { width: expanded ? layout.drawer : layout.rail }]} contentContainerStyle={{ paddingVertical: 12, gap: 4 }}>{items}</ScrollView>
+    : <View accessibilityRole="tablist" accessibilityLabel="Navigation principale" style={[styles.bar, background]}>{items}</View>;
 }
 
 function Screen({ route, filters, catalogKey }: { route: Route; filters: Filters; catalogKey: number }) {
+  const { user } = useApp();
   switch (route.screen) {
     case 'tab':
       switch (route.name) {
-        case 'home': return <Home />;
+        case 'home': return user?.role === 'company' ? <CompanyWorkspace /> : <Home />;
         case 'catalog': return <Catalog key={catalogKey} initial={filters} />;
         case 'publish': return <Publication />;
         case 'activity': return <Activity />;
@@ -301,9 +308,8 @@ function Screen({ route, filters, catalogKey }: { route: Route; filters: Filters
 
 const styles = StyleSheet.create({
   logo: { width: 38, height: 38, borderRadius: 12, marginLeft: 16, marginRight: 8, alignItems: 'center', justifyContent: 'center' },
-  rail: { width: 102, paddingTop: 14, borderRightWidth: 1, gap: 4 },
-  bar: { flexDirection: 'row', paddingHorizontal: 3, paddingVertical: 6, borderTopWidth: 1 },
-  destination: { minHeight: 62, alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 2, paddingVertical: 4 },
+  rail: { flexGrow: 0, borderRightWidth: 1 },
+  bar: { flexDirection: 'row', paddingHorizontal: 4, paddingVertical: 6, borderTopWidth: 1 },
+  destination: { minHeight: 62, alignItems: 'center', gap: 5, paddingHorizontal: 2, paddingVertical: 4 },
   indicator: { minWidth: 52, height: 30, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  offline: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 8, paddingVertical: 4 },
 });

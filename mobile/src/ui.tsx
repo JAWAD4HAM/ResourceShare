@@ -4,10 +4,10 @@ import { ActivityIndicator, Button as PaperButton, Chip, Divider, Icon, List, Su
 import { Image } from 'expo-image';
 import { mediaUri } from './api';
 import { useApp } from './app-state';
-import { states } from './theme';
+import { states, stateTones, toneRoles, type ResourceTheme, type Tone } from './theme';
 
 export const ui = StyleSheet.create({
-  page: { width: '100%', maxWidth: 1136, alignSelf: 'center', padding: 20, paddingBottom: 38, gap: 24 },
+  page: { width: '100%', maxWidth: 1200, alignSelf: 'center', padding: 16, paddingBottom: 36, gap: 24 },
   form: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   spread: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
@@ -16,14 +16,22 @@ export const ui = StyleSheet.create({
   iconTarget: { width: 48, height: 48, margin: 0 },
 });
 
+export const layout = { medium: 600, expanded: 1024, rail: 88, drawer: 248 };
+
+export function useContentWidth() {
+  const { width } = useWindowDimensions();
+  return width - (width >= layout.expanded ? layout.drawer : width >= layout.medium ? layout.rail : 0);
+}
+
 export function Button({ contentStyle, ...props }: React.ComponentProps<typeof PaperButton>) {
   return <PaperButton {...props} contentStyle={[{ minHeight: 48 }, contentStyle]} />;
 }
 
 export function Page({ children, narrow }: { children: ReactNode; narrow?: boolean }) {
   const { width } = useWindowDimensions();
-  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[
-    ui.page, width > 850 && { paddingHorizontal: 32, paddingTop: 26 }, narrow && { maxWidth: 700 },
+  return <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={[
+    ui.page, width >= layout.medium && { padding: width >= layout.expanded ? 32 : 24, paddingBottom: 40 },
+    narrow && { maxWidth: 700 },
   ]}>{children}</ScrollView>;
 }
 
@@ -48,6 +56,55 @@ export function Section({ title, action, children }: { title: string; action?: R
 export function Panel({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
   return <Surface elevation={0} style={{ padding: 16, borderRadius: 16, gap: 12, borderWidth: 1, borderColor: colors.outlineVariant }}>{children}</Surface>;
+}
+
+export function WorkspaceHeader({ title, context, icon, tone = 'primary', children }: {
+  title: string; context?: string; icon: string; tone?: 'primary' | 'tertiary'; children?: ReactNode;
+}) {
+  const { colors } = useTheme();
+  const foreground = tone === 'primary' ? colors.onPrimaryContainer : colors.onTertiaryContainer;
+  return <View style={{ backgroundColor: tone === 'primary' ? colors.primaryContainer : colors.tertiaryContainer,
+    borderRadius: 24, padding: 20, gap: 16 }}>
+    <View style={[ui.row, { gap: 16, flexWrap: 'nowrap' }]}>
+      <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: colors.surface,
+        justifyContent: 'center', alignItems: 'center' }} accessible={false}>
+        <Icon source={icon} color={tone === 'primary' ? colors.primary : colors.tertiary} size={24} />
+      </View>
+      <View style={{ flex: 1, gap: 4 }}>
+        {context && <Text variant="labelLarge" style={{ color: foreground }}>{context}</Text>}
+        <Text variant="headlineMedium" accessibilityRole="header" style={{ color: foreground, fontWeight: '700' }}>{title}</Text>
+      </View>
+    </View>
+    {children}
+  </View>;
+}
+
+export function Metrics({ values }: { values: [string, string | number, string, Tone][] }) {
+  const { colors } = useTheme<ResourceTheme>();
+  return <View style={[ui.row, { gap: 12, alignItems: 'stretch' }]}>
+    {values.map(([label, value, icon, tone]) => {
+      const [container, content] = toneRoles[tone];
+      return <View key={label} style={{ flexGrow: 1, flexBasis: values.length === 6 ? '30%' : '22%', minWidth: 128,
+        padding: 16, gap: 8, borderRadius: 16, backgroundColor: colors[container] }}>
+        <Icon source={icon} color={colors[content]} size={22} />
+        <Text variant="headlineSmall" style={{ color: colors[content], fontWeight: '700' }}>{value}</Text>
+        <Text variant="bodyMedium" style={{ color: colors[content] }}>{label}</Text>
+      </View>;
+    })}
+  </View>;
+}
+
+export function ConnectionNotice() {
+  const { online, checkConnection } = useApp();
+  const { colors } = useTheme<ResourceTheme>();
+  if (online) return null;
+  return <View style={[ui.row, { flexWrap: 'nowrap', backgroundColor: colors.warningContainer, paddingHorizontal: 16 }]}>
+    <Icon source="wifi-off" size={20} color={colors.onWarningContainer} />
+    <Text variant="bodyMedium" style={{ flex: 1, color: colors.onWarningContainer }} accessibilityLiveRegion="polite">
+      Hors ligne · Les données peuvent avoir changé.
+    </Text>
+    <Button textColor={colors.onWarningContainer} onPress={() => void checkConnection()}>Réessayer</Button>
+  </View>;
 }
 
 export function State({ icon, title, detail, action }: { icon: string; title: string; detail?: string; action?: ReactNode }) {
@@ -116,11 +173,10 @@ export function Select<T extends number | string>({ label, value, options, set }
 }
 
 export function Status({ value }: { value: string }) {
-  const { colors } = useTheme();
-  const negative = ['suspended', 'removed', 'refused', 'cancelled'].includes(value);
-  return <Chip compact style={{ alignSelf: 'flex-start',
-    backgroundColor: negative ? colors.errorContainer : colors.secondaryContainer }}
-    textStyle={{ color: negative ? colors.onErrorContainer : colors.onSecondaryContainer }}>{states[value] || value}</Chip>;
+  const { colors } = useTheme<ResourceTheme>();
+  const [container, content] = toneRoles[stateTones[value] ?? 'neutral'];
+  return <Chip compact style={{ alignSelf: 'flex-start', backgroundColor: colors[container] }}
+    textStyle={{ color: colors[content] }}>{states[value] || value}</Chip>;
 }
 
 export function Photo({ path, ratio = 1.65, icon = 'image-outline', label }: {
@@ -138,13 +194,21 @@ export function Photo({ path, ratio = 1.65, icon = 'image-outline', label }: {
     </View>;
 }
 
-export function Entry({ title, description, icon, press, right }: {
-  title: string; description?: string; icon?: string; press?: () => void; right?: ReactNode;
+export function Entry({ title, description, icon, press, right, selected }: {
+  title: string; description?: string; icon?: string; press?: () => void; right?: ReactNode; selected?: boolean;
 }) {
-  return <><List.Item title={title} description={description} titleNumberOfLines={0} descriptionNumberOfLines={0}
-    onPress={press} accessibilityRole={press ? 'button' : undefined}
+  const { colors } = useTheme();
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = Boolean(right) && (width < 460 || fontScale >= 1.35);
+  return <><List.Item title={title} titleNumberOfLines={0} descriptionNumberOfLines={0}
+    description={stacked ? () => <View style={{ gap: 6, paddingTop: 4 }}>
+      {description && <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>{description}</Text>}
+      {right}
+    </View> : description}
+    style={{ minHeight: 48, backgroundColor: selected ? colors.secondaryContainer : undefined }}
+    onPress={press} accessibilityRole={press ? 'button' : undefined} accessibilityState={selected === undefined ? undefined : { selected }}
     left={icon ? (props) => <List.Icon {...props} icon={icon} /> : undefined}
-    right={right ? () => <View style={{ justifyContent: 'center' }}>{right}</View> : press ? (props) => <List.Icon {...props} icon="chevron-right" /> : undefined} />
+    right={right && !stacked ? () => <View style={{ justifyContent: 'center' }}>{right}</View> : press ? (props) => <List.Icon {...props} icon="chevron-right" /> : undefined} />
     <Divider /></>;
 }
 

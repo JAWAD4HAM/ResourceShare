@@ -6,7 +6,7 @@
     "mobile"
   ],
   "engines": {
-    "node": ">=22.13"
+    "node": "^22.13.0 || ^24.3.0 || >=26"
   },
   "scripts": {
     "api": "npm start -w server",
@@ -18,8 +18,11 @@
     "typecheck": "npm run typecheck -w mobile"
   },
   "overrides": {
-    "react-native": "0.86.3",
-    "react": "19.2.3",
+    "react-native": "0.88.2",
+    "react": "19.3.0",
     "minimatch": "11.0.13"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0"
   }
 }

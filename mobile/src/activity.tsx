@@ -2,57 +2,70 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Icon, SegmentedButtons, Text, useTheme } from 'react-native-paper';
 import { useAction, useApp, useLoad } from './app-state';
-import { Button, amount, Entry, ErrorLine, Field, Page, Panel, Pending, Section, Select, Status, Title, ui } from './ui';
+import { Button, amount, Entry, ErrorLine, Field, Metrics, Page, Panel, Pending, Section, Select, Status, Title,
+  WorkspaceHeader, ui } from './ui';
 import { dateLabel, mad, today } from './theme';
 import type { Dashboard, Need, Notice, Offer, Rental, Resource } from './types';
 
-export function Metrics({ values }: { values: [string, string | number][] }) {
-  const { colors } = useTheme();
-  return <View style={[ui.row, { gap: 10, alignItems: 'stretch' }]}>
-    {values.map(([label, value]) => <View key={label} style={{ flexGrow: 1, flexBasis: 128, padding: 14, gap: 4,
-      borderRadius: 14, backgroundColor: colors.elevation.level2, borderWidth: 1, borderColor: colors.outlineVariant }}>
-      <Text variant="titleLarge" style={{ color: colors.primary, fontWeight: '700' }}>{value}</Text>
-      <Text variant="bodySmall">{label}</Text>
-    </View>)}
-  </View>;
+export function CompanyWorkspace() {
+  const { user, online, call, open, go } = useApp();
+  const metrics = useLoad(() => call<Dashboard>('/activity/dashboard'), [user?.id]);
+  const stats = metrics.data;
+  return <Page>
+    <WorkspaceHeader title={user?.company || user?.name || 'Mon entreprise'} context="Espace entreprise" icon="domain">
+      <View style={ui.row}>
+        <Button mode="contained" icon="plus" disabled={!online} onPress={() => open({ screen: 'resourceForm' })}>Publier une annonce</Button>
+        <Button mode="contained-tonal" icon="package-variant" onPress={() => open({ screen: 'myResources' })}>Mes annonces</Button>
+      </View>
+    </WorkspaceHeader>
+    <Section title="Tableau de bord">
+      <Pending error={metrics.error} loading={metrics.loading} refresh={metrics.reload}>
+        {stats && <Metrics values={[
+          ['Annonces actives', stats.active, 'package-variant-closed', 'primary'],
+          ['Demandes en attente', stats.pending, 'clock-outline', 'warning'],
+          ['Réservations actives', stats.current, 'calendar-check-outline', 'tertiary'],
+          ['Offres reçues', stats.received, 'inbox-arrow-down-outline', 'secondary'],
+        ]} />}
+      </Pending>
+    </Section>
+    <Section title="Locations récentes" action={<Button icon="arrow-right" onPress={() => go('activity')}>Voir les locations</Button>}>
+      <Rentals limit={3} />
+    </Section>
+    {stats && <Section title="Bilan de l’entreprise">
+      <Metrics values={[
+        ['Annonces enregistrées', stats.listings, 'archive-outline', 'neutral'],
+        ['Locations clôturées', stats.completed, 'check-circle-outline', 'success'],
+        ['Revenu locatif estimé', mad(stats.revenue), 'wallet-outline', 'primary'],
+        ['Note moyenne', stats.rating ? Number(stats.rating).toLocaleString('fr-MA', { maximumFractionDigits: 1 }) + ' / 5' : '—', 'star-outline', 'secondary'],
+      ]} />
+    </Section>}
+  </Page>;
 }
 
 export function Activity() {
-  const { user, online, call, open, go } = useApp();
+  const { user, online, open } = useApp();
   const [area, setArea] = useState('rentals');
-  const metrics = useLoad(async () => user ? call<Dashboard>('/activity/dashboard') : undefined, [user?.id]);
   if (!user) return <Page narrow><Title>Activité</Title>
     <Text>Connectez-vous pour suivre vos réservations et vos offres.</Text>
     <Button disabled={!online} mode="contained" icon="login" onPress={() => open({ screen: 'auth', next: { screen: 'tab', name: 'activity' } })}>Se connecter</Button>
   </Page>;
-  const stats = metrics.data;
   return <Page>
-    <Title description={user.company || undefined}>Activité</Title>
-    <Section title="Tableau de bord">
-      <Pending error={metrics.error} loading={metrics.loading} refresh={metrics.reload}>
-        {stats && <Metrics values={[
-          ['Annonces enregistrées', stats.listings], ['Annonces actives', stats.active], ['Demandes en attente', stats.pending],
-          ['Réservations actives', stats.current], ['Locations clôturées', stats.completed], ['Offres reçues', stats.received],
-          ['Revenu locatif estimé', mad(stats.revenue)], ['Note moyenne', stats.rating ? Number(stats.rating).toLocaleString('fr-MA', { maximumFractionDigits: 1 }) + ' / 5' : '—'],
-        ]} />}
-      </Pending>
-    </Section>
-    <SegmentedButtons value={area} onValueChange={setArea} density="regular" buttons={[
+    <Title description="Suivez vos locations, vos besoins et vos offres.">Activité</Title>
+    <SegmentedButtons style={{ width: '100%', maxWidth: 480 }} value={area} onValueChange={setArea} density="regular" buttons={[
       { value: 'rentals', label: 'Locations', accessibilityLabel: 'Locations' },
       { value: 'needs', label: 'Besoins', accessibilityLabel: 'Besoins' },
       { value: 'offers', label: 'Offres', accessibilityLabel: 'Offres' },
     ]} />
     {area === 'rentals' ? <Rentals /> : area === 'needs' ? <Needs /> : <Offers />}
-    <Button icon="plus" onPress={() => go('publish')}>Publier</Button>
   </Page>;
 }
 
-function Rentals() {
+function Rentals({ limit }: { limit?: number }) {
   const { call, user, open } = useApp();
   const list = useLoad(() => call<Rental[]>('/reservations'));
   return <Pending error={list.error} loading={list.loading} refresh={list.reload} empty="Aucune réservation">
     {list.data?.length ? <View>
-      {list.data.map((item) => <Entry key={item.id} icon={user?.id === item.owner_id ? 'arrow-down-left' : 'arrow-up-right'}
+      {(limit ? list.data.slice(0, limit) : list.data).map((item) => <Entry key={item.id} icon={user?.id === item.owner_id ? 'arrow-down-left' : 'arrow-up-right'}
         title={item.resource_title} description={(user?.id === item.owner_id ? 'Reçue · ' + item.renter : 'Envoyée · ' + item.owner) +
           '\n' + dateLabel(item.start_date) + ' – ' + dateLabel(item.end_date)}
         right={<Status value={item.status} />} press={() => open({ screen: 'reservation', id: item.id })} />)}

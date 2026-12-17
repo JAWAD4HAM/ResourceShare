@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Card, Chip, Icon, IconButton, Searchbar, Text, useTheme } from 'react-native-paper';
 import { Image } from 'expo-image';
 import { ApiError, mediaUri } from './api';
@@ -8,7 +8,8 @@ import { cachedResource, cachedResources, findCached, readCache, recentResources
   removeCachedResource, viewed, writeCache } from './local';
 import { brand, categoryIcons, dateLabel, mad, states, today } from './theme';
 import type { Company, Condition, Filters, Resource } from './types';
-import { Button, amount, ErrorLine, Field, Page, Panel, Pending, Photo, Section, Select, State, Status, Title, ui } from './ui';
+import { Button, amount, ErrorLine, Field, Page, Panel, Pending, Photo, Section, Select, State, Status, Title, ui,
+  useContentWidth } from './ui';
 
 type CatalogPage = { items: Resource[]; hasMore: boolean };
 const offlineCopy = 'Les prix et les disponibilités consultés hors ligne peuvent avoir changé.';
@@ -31,20 +32,21 @@ async function catalogRequest(call: ReturnType<typeof useApp>['call'], filters: 
 function CatalogGrid({ items, localFavorites, toggle }: {
   items: Resource[]; localFavorites?: Set<number>; toggle?: (id: number) => void;
 }) {
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const { colors } = useTheme();
   const { open } = useApp();
-  const columns = width >= 1100 ? 3 : width >= 630 ? 2 : 1;
+  const columns = width >= 960 ? 3 : width >= 560 ? 2 : 1;
   return <View style={styles.grid}>
     {items.map((item) => <View key={item.id} style={{ width: columns === 3 ? '33.333%' : columns === 2 ? '50%' : '100%', padding: 7 }}>
-      <Card mode="outlined" style={{ backgroundColor: colors.surface, borderColor: colors.outlineVariant, borderRadius: 16 }}
+      <Card mode="outlined" style={{ flex: 1, backgroundColor: colors.surface, borderColor: colors.outlineVariant, borderRadius: 16 }}
         onPress={() => open({ screen: 'resource', id: item.id, initial: item })} accessibilityLabel={item.title + ', ' + mad(item.daily_price) + ' par jour'}>
         <View style={{ borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: 'hidden' }}>
           <Photo path={item.photos[0]} icon={categoryIcons[item.category] || 'package-variant'} ratio={1.78} />
         </View>
         <View style={styles.cardContent}>
           <View style={ui.spread}>
-            <Text variant="labelMedium" style={{ color: colors.primary }}>{item.category}</Text>
+            <Text variant="labelMedium" style={{ color: colors.onTertiaryContainer, backgroundColor: colors.tertiaryContainer,
+              paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>{item.category}</Text>
             <Text variant="labelMedium" style={{ color: colors.onSurfaceVariant }}>{states[item.equipment_condition]}</Text>
           </View>
           <Text variant="titleMedium" style={{ fontWeight: '700' }}>{item.title}</Text>
@@ -70,14 +72,14 @@ function CatalogGrid({ items, localFavorites, toggle }: {
 export function Home() {
   const { call, online, explore, categories, go } = useApp();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const width = useContentWidth();
   const [query, setQuery] = useState('');
   const list = useLoad(() => catalogRequest(call, {}, 1, online));
   const search = () => explore({ q: query.trim() });
+  const split = width >= 720;
   return <Page>
-    <View style={[styles.hero, width >= 780 && { flexDirection: 'row' }]}>
-      <View style={[styles.heroBody, width >= 780 ? { flex: 1.2, padding: 32 } : { padding: 22 }]}>
-        <Text variant="labelMedium" style={{ color: brand.heroAccent, letterSpacing: 1.5 }}>LOCATION ENTRE PROFESSIONNELS</Text>
+    <View style={[styles.hero, split && { flexDirection: 'row' }]}>
+      <View style={[styles.heroBody, split ? { flex: 1.2, padding: 32 } : { padding: 20 }]}>
         <Text accessibilityRole="header" variant="headlineLarge" style={{ color: brand.onHero, fontWeight: '800', maxWidth: 500 }}>
           Le bon matériel,{'\n'}<Text variant="headlineLarge" style={{ color: brand.heroAccent, fontWeight: '800' }}>au bon moment.</Text>
         </Text>
@@ -86,14 +88,15 @@ export function Home() {
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Searchbar value={query} onChangeText={setQuery} onSubmitEditing={search} placeholder="Que recherchez-vous ?"
-            accessibilityLabel="Rechercher un équipement" clearAccessibilityLabel="Effacer la recherche" style={{ flex: 1, backgroundColor: '#ffffff' }}
-            inputStyle={{ color: '#14243a', minWidth: 0 }} iconColor="#075e55" placeholderTextColor="#475768" />
+            accessibilityLabel="Rechercher un équipement" clearAccessibilityLabel="Effacer la recherche"
+            style={{ flex: 1, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.outlineVariant }}
+            inputStyle={{ color: colors.onSurface, minWidth: 0 }} iconColor={colors.primary} placeholderTextColor={colors.onSurfaceVariant} />
           <IconButton icon="arrow-right" mode="contained" containerColor={brand.heroAccent} iconColor={brand.hero}
             style={ui.iconTarget} accessibilityLabel="Lancer la recherche" onPress={search} />
         </View>
       </View>
       <Image source={require('../../server/demo/excavatrice.jpg')} accessible={false} contentFit="cover"
-        contentPosition="center" style={width >= 780 ? { flex: 1, minHeight: 284 } : { height: 136 }} />
+        contentPosition="center" style={split ? { flex: 1, minHeight: 284 } : { height: 136 }} />
     </View>
     <Section title="Catégories">
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
