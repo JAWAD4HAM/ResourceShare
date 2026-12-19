@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { db, one, rows, transaction } from './db.js';
 import { id, period, price, quantity, rentalDays, requireRule, statusLabels, text, today, transition } from './domain.js';
+import { issueDocument, renderDocument } from './documents.js';
 import { activeCategory, checkResource, lockResource } from './resources.js';
 
 export const rentals = Router();
@@ -9,7 +10,8 @@ export const needs = Router();
 export const notify = (conn, company, message, target, targetId) => rows(conn,
   'INSERT INTO notifications (company_id,message,target,target_id) VALUES (?,?,?,?)', [company, message, target, targetId]);
 const reservationInfo = `SELECT r.*,o.name AS owner,c.name AS renter,
-  EXISTS(SELECT 1 FROM reviews rv WHERE rv.reservation_id=r.id AND rv.author_id=?) AS reviewed
+  EXISTS(SELECT 1 FROM reviews rv WHERE rv.reservation_id=r.id AND rv.author_id=?) AS reviewed,
+  EXISTS(SELECT 1 FROM rental_documents d WHERE d.reservation_id=r.id AND d.kind='contract') AS has_contract
   FROM reservations r JOIN companies o ON o.id=r.owner_id JOIN companies c ON c.id=r.renter_id`;
 
 async function createReservation(conn, resource, renter, input, offer = null) {
@@ -38,6 +40,53 @@ rentals.get('/:id', async (req, res) => {
   res.json(current);
 });
 
+async function participant(conn, reservationId, companyId) {
+  const item = await one(conn, 'SELECT * FROM reservations WHERE id=? AND (owner_id=? OR renter_id=?)',
+    [reservationId, companyId, companyId]);
+  requireRule(item, 404, 'Réservation introuvable.');
+  return item;
+}
+
+rentals.get('/:id/messages', async (req, res) => {
+  const reservation = await participant(db, id.parse(req.params.id), req.user.id);
+  const before = req.query.before === undefined ? null : id.parse(req.query.before);
+  const messages = await rows(db, `SELECT m.id,m.sender_id,c.name AS sender,m.body,m.created_at
+    FROM reservation_messages m JOIN companies c ON c.id=m.sender_id
+    WHERE m.reservation_id=? AND (? IS NULL OR m.id<?) ORDER BY m.id DESC LIMIT 51`,
+    [reservation.id, before, before]);
+  res.json({ items: messages.slice(0, 50).reverse(), hasMore: messages.length > 50 });
+});
+
+rentals.post('/:id/messages', async (req, res) => {
+  const { body } = z.object({ body: text(1, 2000) }).parse(req.body);
+  const messageId = await transaction(async (conn) => {
+    const reservation = await participant(conn, id.parse(req.params.id), req.user.id);
+    const other = reservation.owner_id === req.user.id ? reservation.renter_id : reservation.owner_id;
+    const { insertId } = await rows(conn, 'INSERT INTO reservation_messages (reservation_id,sender_id,body) VALUES (?,?,?)',
+      [reservation.id, req.user.id, body]);
+    await notify(conn, other, 'Nouveau message · ' + reservation.resource_title, 'reservations', reservation.id);
+    return insertId;
+  });
+  res.status(201).json({ id: messageId });
+});
+
+rentals.get('/:id/documents/:kind', async (req, res) => {
+  const kind = z.enum(['contract', 'invoice']).parse(req.params.kind);
+  const document = await transaction(async (conn) => {
+    const item = await participant(conn, id.parse(req.params.id), req.user.id);
+    const existing = await one(conn, 'SELECT * FROM rental_documents WHERE reservation_id=? AND kind=?', [item.id, kind]);
+    if (existing) return existing;
+    requireRule(kind === 'invoice' ? item.status === 'completed' : ['confirmed','in_progress','returned','completed'].includes(item.status),
+      409, 'Ce document sera disponible à l’étape correspondante de la location.');
+    // Existing rentals predate document snapshots.
+    await issueDocument(conn, item, kind);
+    return one(conn, 'SELECT * FROM rental_documents WHERE reservation_id=? AND kind=?', [item.id, kind]);
+  });
+  const pdf = await renderDocument(document);
+  res.json({ filename: (kind === 'contract' ? 'Contrat' : 'Facture') + '-RS-' + document.reservation_id + '.pdf',
+    base64: pdf.toString('base64') });
+});
+
 rentals.post('/', async (req, res) => {
   const input = period.extend({ quantity, daily_price: price, resource_id: id }).parse(req.body);
   const reservationId = await transaction(async (conn) => createReservation(conn,
@@ -55,6 +104,12 @@ rentals.post('/:id/actions', async (req, res) => {
     const resource = await lockResource(conn, found.resource_id);
     const current = await one(conn, 'SELECT * FROM reservations WHERE id=? FOR UPDATE', [reservationId]);
     const changes = transition(current, req.user.id, action);
+    if (action === 'collect' || action === 'return') {
+      const stage = action === 'collect' ? 'before' : 'after';
+      const draft = await one(conn, 'SELECT 1 FROM inspection_photos WHERE reservation_id=? AND author_id=? AND stage=? AND inspection_id IS NULL',
+        [reservationId, req.user.id, stage]);
+      requireRule(!draft, 409, 'Enregistrez ou supprimez les photos de votre état des lieux avant de confirmer.');
+    }
     const other = req.user.id === current.owner_id ? current.renter_id : current.owner_id;
     if (action === 'confirm') {
       rentalDays(current.start_date, current.end_date);
@@ -66,6 +121,11 @@ rentals.post('/:id/actions', async (req, res) => {
     await rows(conn, `UPDATE reservations SET status=?,owner_collected=?,renter_collected=?,owner_returned=?,renter_returned=? WHERE id=?`,
       [changes.status, changes.owner_collected ?? current.owner_collected, changes.renter_collected ?? current.renter_collected,
         changes.owner_returned ?? current.owner_returned, changes.renter_returned ?? current.renter_returned, reservationId]);
+    if (action === 'cancel' || action === 'refuse') {
+      await rows(conn, "UPDATE rental_deposits SET status='cancelled' WHERE reservation_id=? AND status IN ('proposed','accepted')", [reservationId]);
+    }
+    if (action === 'confirm') await issueDocument(conn, current, 'contract');
+    if (action === 'complete') await issueDocument(conn, current, 'invoice');
     const event = changes.status !== current.status ? statusLabels[changes.status] : action === 'collect' ? 'Remise confirmée par votre partenaire' : 'Retour confirmé par votre partenaire';
     await notify(conn, other, event + ' · ' + current.resource_title, 'reservations', reservationId);
   });

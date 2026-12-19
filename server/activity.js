@@ -20,6 +20,36 @@ activity.get('/dashboard', async (req, res) => {
   res.json({ ...resources, ...rentals, ...offers, ...reviews });
 });
 
+activity.get('/finances', async (req, res) => {
+  const company = req.user.id;
+  const [rentals, maintenance, deposits] = await Promise.all([
+    rows(db, `SELECT DATE_FORMAT(end_date,'%Y-%m') AS month,
+      SUM(CASE WHEN owner_id=? THEN total_price ELSE 0 END) AS income,
+      SUM(CASE WHEN renter_id=? THEN total_price ELSE 0 END) AS rental_expense
+      FROM reservations WHERE status='completed' AND (owner_id=? OR renter_id=?)
+      AND end_date>=DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 5 MONTH),'%Y-%m-01')
+      AND end_date<DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 1 MONTH),'%Y-%m-01')
+      GROUP BY month ORDER BY month`, [company,company,company,company]),
+    rows(db, `SELECT DATE_FORMAT(m.completed_at,'%Y-%m') AS month,SUM(m.cost) AS maintenance_expense
+      FROM resource_maintenance m JOIN resources r ON r.id=m.resource_id
+      WHERE r.owner_id=? AND m.status='completed'
+      AND m.completed_at>=DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 5 MONTH),'%Y-%m-01')
+      AND m.completed_at<DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL 1 MONTH),'%Y-%m-01') GROUP BY month`, [company]),
+    one(db, `SELECT COALESCE(SUM(CASE WHEN r.owner_id=? THEN d.amount END),0) AS received,
+      COALESCE(SUM(CASE WHEN r.renter_id=? THEN d.amount END),0) AS paid
+      FROM rental_deposits d JOIN reservations r ON r.id=d.reservation_id
+      WHERE (r.owner_id=? OR r.renter_id=?) AND d.status IN ('held','return_pending')`, [company,company,company,company]),
+  ]);
+  const date = new Date();
+  const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth()-5+i,1)).toISOString().slice(0,7));
+  res.json({ months: months.map((month) => {
+    const due = rentals.find((r) => r.month === month);
+    const expense = maintenance.find((m) => m.month === month);
+    return { month, income: Number(due?.income || 0), rental_expense: Number(due?.rental_expense || 0),
+      maintenance_expense: Number(expense?.maintenance_expense || 0) };
+  }), deposits: { received: Number(deposits.received), paid: Number(deposits.paid) } });
+});
+
 activity.get('/notifications', async (req, res) => res.json(await rows(db,
   'SELECT id,message,target,target_id,read_at,created_at FROM notifications WHERE company_id=? ORDER BY id DESC', [req.user.id])));
 

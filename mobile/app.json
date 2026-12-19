@@ -22,7 +22,8 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "icon": "./assets/icon.png",
     "web": {

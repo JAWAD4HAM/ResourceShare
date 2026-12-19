@@ -52,7 +52,11 @@ publicApi.get('/health', async (_req, res) => {
   await one(db, 'SELECT 1');
   res.json({ ok: true });
 });
-publicApi.get('/categories', async (_req, res) => res.json(await rows(db, 'SELECT id,name FROM categories WHERE active=1 ORDER BY id')));
+publicApi.get('/categories', async (_req, res) => res.json(await rows(db, `SELECT cat.id,cat.name,COALESCE(counts.listing_count,0) AS listing_count
+  FROM categories cat LEFT JOIN (
+    SELECT r.category_id,COUNT(*) AS listing_count FROM resources r JOIN users u ON u.id=r.owner_id
+    WHERE ${visible} AND (r.available_to IS NULL OR r.available_to>?) GROUP BY r.category_id
+  ) counts ON counts.category_id=cat.id WHERE cat.active=1 ORDER BY cat.name`, [today()])));
 
 publicApi.get('/resources', async (req, res) => {
   const f = filters.parse(req.query);
@@ -121,6 +125,24 @@ publicApi.get('/resources/:id/availability', async (req, res) => {
   const resource = await one(db, resourceInfo + ' WHERE r.id=? AND ' + visible, [id.parse(req.params.id)]);
   requireRule(resource, 404, 'Cette annonce est indisponible.');
   res.json({ days, quantity: await availableUnits(db, resource, dates.start_date, dates.end_date), daily_price: resource.daily_price });
+});
+
+publicApi.get('/resources/:id/calendar', async (req, res) => {
+  const { start_date: start, end_date: end } = period.parse(req.query);
+  const days = rentalDays(start, end, false);
+  requireRule(days <= 31, 422, 'Consultez un mois à la fois.');
+  const resource = await one(db, resourceInfo + ' WHERE r.id=? AND ' + visible, [id.parse(req.params.id)]);
+  requireRule(resource, 404, 'Cette annonce est indisponible.');
+  const bookings = await rows(db, `SELECT start_date,end_date,quantity FROM reservations
+    WHERE resource_id=? AND ${availableBooking} AND start_date<? AND end_date>?`, [resource.id, end, start]);
+  const dateAt = (offset) => new Date(Date.parse(start) + offset * 86400000).toISOString().slice(0, 10);
+  res.json(Array.from({ length: days }, (_, index) => {
+    const date = dateAt(index);
+    const tomorrow = dateAt(index + 1);
+    const quantity = date >= today() && intersectsWindow(resource, date, tomorrow)
+      ? Math.max(0, resource.quantity - peakQuantity(bookings, date, tomorrow)) : 0;
+    return { date, quantity };
+  }));
 });
 
 publicApi.get('/companies/:id', async (req, res) => {

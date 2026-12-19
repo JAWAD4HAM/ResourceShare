@@ -3,12 +3,15 @@ import { AccessibilityInfo, AppState as Lifecycle, BackHandler, KeyboardAvoiding
   useColorScheme, useWindowDimensions } from 'react-native';
 import { ActivityIndicator, Appbar, Dialog, Icon, PaperProvider, Portal, Snackbar, Text, useTheme } from 'react-native-paper';
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context';
+import { useFonts } from 'expo-font';
 import NetInfo from '@react-native-community/netinfo';
 import { api, ApiError, mediaUri, readToken, writeToken, type Request } from './api';
 import { AppContext, type Preference, useApp } from './app-state';
 import { cachedResources, readCache, rememberSearch, syncCachedResources, writeCache } from './local';
-import { dark, light } from './theme';
+import { brand, dark, light, shape, typography } from './theme';
 import { Activity, CompanyWorkspace, NeedDetails, Notifications, OfferDetails, ReservationDetails } from './activity';
+import { Finance, Maintenance } from './operations';
+import { Conversation, Messages } from './rental-tools';
 import { Administration } from './admin';
 import { Catalog, CompanyDetails, Favorites, Home, Recent, ResourceDetails } from './catalog';
 import { EditProfile, MyResources, NeedForm, PasswordForm, Profile, Publication, ResourceForm, SignIn } from './forms';
@@ -26,11 +29,17 @@ const root: Route = { screen: 'tab', name: 'home' };
 const subtitles = {
   auth: 'Connexion', resource: 'Annonce', company: 'Entreprise', reservation: 'Réservation', need: 'Besoin',
   offer: 'Offre', resourceForm: 'Ressource', needForm: 'Besoin', favorites: 'Favoris', recent: 'Historique',
-  notifications: 'Notifications', myResources: 'Mes annonces', profileEdit: 'Mon compte', password: 'Mot de passe',
+  finances: 'Finances', maintenance: 'Maintenance', notifications: 'Notifications', messages: 'Messagerie', conversation: 'Conversation', myResources: 'Mes annonces', profileEdit: 'Mon compte', password: 'Mot de passe',
 };
 
 export default function App() {
   const system = useColorScheme();
+  const [fontsLoaded, fontError] = useFonts({
+    Manrope400: require('../assets/fonts/Manrope-400.ttf'),
+    Manrope600: require('../assets/fonts/Manrope-600.ttf'),
+    Manrope700: require('../assets/fonts/Manrope-700.ttf'),
+    Manrope800: require('../assets/fonts/Manrope-800.ttf'),
+  });
   const [preference, prefer] = useState<Preference>('system');
   const [reduceMotion, setReduceMotion] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -150,7 +159,7 @@ export default function App() {
 
   const theme = (preference === 'system' ? system === 'dark' : preference === 'dark') ? dark : light;
   return <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-    <PaperProvider theme={{ ...theme, animation: { scale: reduceMotion ? 0 : 1 } }}>
+    <PaperProvider theme={{ ...theme, fonts: fontsLoaded ? typography : theme.fonts, animation: { scale: reduceMotion ? 0 : 1 } }}>
       <AppContext.Provider value={{
         user, online, categories, preference, sync, refresh, call, open, back, go, explore, feedback, setUser, checkConnection,
         confirm: (title, description, accept, label = 'Confirmer') => setDialog({ title, description, accept, label }),
@@ -185,13 +194,15 @@ export default function App() {
           void writeCache('appearance', value).catch(() => feedback('Préférence non enregistrée sur cet appareil.'));
         },
       }}>
-        <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} />
-        <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
-          {loading ? <ActivityIndicator style={{ margin: 'auto' }} accessibilityLabel="Chargement de ResourceShare" /> :
+        <StatusBar barStyle="light-content" />
+        <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: brand.header }}>
+          <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: theme.colors.background }}>
+          {(loading || (!fontsLoaded && !fontError)) ? <ActivityIndicator style={{ margin: 'auto' }} accessibilityLabel="Chargement de ResourceShare" /> :
             <Shell stack={stack} filters={filters} catalogKey={catalogKey}
               feedbackBar={<Snackbar visible={Boolean(message)} duration={3800} onDismiss={() => feedback('')}
                 wrapperStyle={{ width: '100%', maxWidth: 560, alignSelf: 'center' }}
                 action={{ label: 'Fermer', onPress: () => feedback('') }}>{message}</Snackbar>} />}
+          </SafeAreaView>
         </SafeAreaView>
         <Portal>
           <Dialog visible={Boolean(dialog)} onDismiss={() => setDialog(undefined)}>
@@ -215,20 +226,25 @@ function Shell({ stack, filters, catalogKey, feedbackBar }: {
   const backable = stack.length > 1;
   const { user, back, open } = useApp();
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const gutter = width >= 1024 ? 36 : width >= 600 ? 24 : 16;
   const active = stack[0].screen === 'tab' ? stack[0].name : undefined;
   if (user?.role === 'admin') return <View style={{ flex: 1 }}><Administration />{feedbackBar}</View>;
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <Appbar.Header statusBarHeight={0} style={{ backgroundColor: colors.surface, paddingHorizontal: 12 }}>
-      {backable && <Appbar.BackAction style={ui.iconTarget} onPress={back} accessibilityLabel="Retour" />}
+    <View style={{ backgroundColor: brand.header }}>
+      <Appbar.Header statusBarHeight={0} style={{ backgroundColor: brand.header, width: '100%', maxWidth: 1320,
+        alignSelf: 'center', paddingHorizontal: gutter, height: 68 }}>
+      {backable && <Appbar.BackAction color={brand.onHeader} style={ui.iconTarget} onPress={back} accessibilityLabel="Retour" />}
       <BrandMark />
-      <Appbar.Content title={<Text variant="titleLarge" numberOfLines={1} style={{ fontWeight: '800' }}>
+      <Appbar.Content title={<Text variant="titleLarge" numberOfLines={1} style={{ color: brand.onHeader, letterSpacing: -0.5 }}>
         {backable && route.screen !== 'tab' ? subtitles[route.screen] : 'ResourceShare'}
       </Text>} />
       {user ? <>
-        <Appbar.Action style={ui.iconTarget} icon="heart-outline" accessibilityLabel="Favoris" onPress={() => open({ screen: 'favorites' })} />
-        <Appbar.Action style={ui.iconTarget} icon="bell-outline" accessibilityLabel="Notifications" onPress={() => open({ screen: 'notifications' })} />
-      </> : !backable && <Button mode="contained" icon="login" onPress={() => open({ screen: 'auth' })}>Connexion</Button>}
-    </Appbar.Header>
+        <Appbar.Action color={brand.onHeader} style={ui.iconTarget} icon="heart-outline" accessibilityLabel="Favoris" onPress={() => open({ screen: 'favorites' })} />
+        <Appbar.Action color={brand.onHeader} style={ui.iconTarget} icon="bell-outline" accessibilityLabel="Notifications" onPress={() => open({ screen: 'notifications' })} />
+      </> : !backable && <Button mode="contained" icon="login" buttonColor={brand.heroAccent} textColor={brand.header} onPress={() => open({ screen: 'auth' })}>Connexion</Button>}
+      </Appbar.Header>
+    </View>
     <Navigation active={active} />
     <ConnectionNotice />
     <View style={{ flex: 1, minWidth: 0 }}>
@@ -249,20 +265,25 @@ function Navigation({ active }: { active?: Tab }) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const compact = width < 640;
+  const [focused, setFocused] = useState<Tab>();
   return <View style={{ backgroundColor: colors.surface, borderBottomWidth: 1, borderColor: colors.outlineVariant }}>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="tablist"
-      accessibilityLabel="Navigation principale" contentContainerStyle={[styles.bar, compact && { paddingHorizontal: 6, gap: 5 }]}>
+      style={{ width: '100%', maxWidth: 1320, alignSelf: 'center' }}
+      accessibilityLabel="Navigation principale" contentContainerStyle={[styles.bar,
+        { paddingHorizontal: compact ? 6 : width >= 1024 ? 36 : 24 }, compact && { gap: 4 }]}>
       {destinations.map((destination) => {
         const item = destination.name === 'home' && user
           ? { ...destination, label: compact ? 'Espace pro' : 'Espace entreprise', icon: 'view-dashboard-outline', focused: 'view-dashboard' }
           : destination;
         const selected = item.name === active;
         return <Pressable key={item.name} accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{ selected }}
-          onPress={() => go(item.name)} style={({ pressed }) => [styles.destination, compact && { flexDirection: 'column', paddingHorizontal: 10, gap: 3 },
-            { backgroundColor: selected || pressed ? colors.primaryContainer : colors.surface }]}>
+          onPress={() => go(item.name)} onFocus={() => setFocused(item.name)} onBlur={() => setFocused(undefined)}
+          style={({ pressed }) => [styles.destination, compact && { flexDirection: 'column', paddingHorizontal: 10, gap: 4, minWidth: 60 },
+            { backgroundColor: selected ? colors.primaryContainer : pressed ? colors.surfaceVariant : colors.surface,
+              borderColor: focused === item.name ? colors.primary : 'transparent',
+              borderBottomColor: selected || focused === item.name ? colors.primary : 'transparent' }]}>
           <Icon source={selected ? item.focused : item.icon} size={21} color={selected ? colors.primary : colors.onSurfaceVariant} />
-          <Text variant={compact ? 'labelMedium' : 'labelLarge'} style={{ color: selected ? colors.primary : colors.onSurfaceVariant,
-            fontWeight: selected ? '700' : '500' }}>{item.label}</Text>
+          <Text variant={compact ? 'labelMedium' : 'labelLarge'} style={{ color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant }}>{item.label}</Text>
         </Pressable>;
       })}
     </ScrollView>
@@ -286,6 +307,8 @@ function Screen({ route, filters, catalogKey }: { route: Route; filters: Filters
     case 'resourceForm': return <ResourceForm item={route.item} />;
     case 'needForm': return <NeedForm item={route.item} />;
     case 'myResources': return <MyResources />;
+    case 'finances': return <Finance />;
+    case 'maintenance': return <Maintenance key={route.id} id={route.id} />;
     case 'profileEdit': return <EditProfile />;
     case 'password': return <PasswordForm />;
     case 'recent': return <Recent />;
@@ -294,11 +317,13 @@ function Screen({ route, filters, catalogKey }: { route: Route; filters: Filters
     case 'need': return <NeedDetails key={route.id} id={route.id} />;
     case 'offer': return <OfferDetails key={route.id} id={route.id} />;
     case 'notifications': return <Notifications />;
+    case 'messages': return <Messages />;
+    case 'conversation': return <Conversation key={route.id} id={route.id} />;
   }
 }
 
 const styles = StyleSheet.create({
-  bar: { alignItems: 'center', paddingHorizontal: 20, paddingVertical: 8, gap: 8 },
-  destination: { flexDirection: 'row', minHeight: 46, alignItems: 'center', justifyContent: 'center', gap: 9,
-    paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10 },
+  bar: { alignItems: 'center', paddingHorizontal: 20, paddingVertical: 7, gap: 8 },
+  destination: { flexDirection: 'row', minHeight: 48, alignItems: 'center', justifyContent: 'center', gap: 10,
+    paddingHorizontal: 16, paddingVertical: 9, borderRadius: shape.control, borderWidth: 2 },
 });

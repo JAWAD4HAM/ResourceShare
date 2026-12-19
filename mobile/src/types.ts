@@ -1,4 +1,4 @@
-export type Category = { id: number; name: string; active?: number };
+export type Category = { id: number; name: string; active?: number; listing_count?: number };
 export type User = {
   id: number; name: string; email: string; role: 'company' | 'admin';
   company: string | null; sector: string | null; city: string | null;
@@ -19,7 +19,7 @@ export type Rental = {
   id: number; resource_id: number; resource_title: string; owner_id: number; owner: string; renter_id: number; renter: string;
   offer_id: number | null; start_date: string; end_date: string; quantity: number; daily_price: number; total_price: number;
   status: 'pending' | 'confirmed' | 'in_progress' | 'returned' | 'completed' | 'refused' | 'cancelled';
-  owner_collected: number; renter_collected: number; owner_returned: number; renter_returned: number; reviewed: number;
+  owner_collected: number; renter_collected: number; owner_returned: number; renter_returned: number; reviewed: number; has_contract?: number;
 };
 export type Offer = {
   id: number; need_id: number; need_title: string; resource_id: number; resource_title: string; company_id: number;
@@ -44,8 +44,8 @@ export type Tab = 'home' | 'catalog' | 'publish' | 'activity' | 'profile';
 export type Route =
   | { screen: 'auth'; next?: Route; register?: boolean }
   | { screen: 'resource'; id: number; initial?: Resource }
-  | { screen: 'company' | 'reservation' | 'need' | 'offer'; id: number }
+  | { screen: 'company' | 'reservation' | 'need' | 'offer' | 'conversation' | 'maintenance'; id: number }
   | { screen: 'resourceForm'; item?: Resource }
   | { screen: 'needForm'; item?: Need }
-  | { screen: 'favorites' | 'recent' | 'notifications' | 'myResources' | 'profileEdit' | 'password' }
+  | { screen: 'favorites' | 'recent' | 'notifications' | 'messages' | 'finances' | 'myResources' | 'profileEdit' | 'password' }
   | { screen: 'tab'; name: Tab };

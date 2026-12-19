@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Card, Chip, Icon, IconButton, Searchbar, Text, useTheme } from 'react-native-paper';
 import { Image } from 'expo-image';
 import { ApiError, mediaUri } from './api';
 import { useAction, useApp, useLoad } from './app-state';
 import { cachedResource, cachedResources, findCached, readCache, recentResources, recentSearches, rememberSearch,
   removeCachedResource, viewed, writeCache } from './local';
-import { brand, categoryIcons, dateLabel, mad, states, today } from './theme';
+import { AvailabilityCalendar } from './rental-tools';
+import { brand, shape, categoryIcons, dateLabel, mad, states, today } from './theme';
 import type { Company, Condition, Filters, Resource } from './types';
-import { Button, amount, ErrorLine, Field, Page, Panel, Pending, Photo, Section, Select, State, Status, Title, ui,
+import { Button, amount, ErrorLine, Field, Page, Panel, Pending, Photo, PhotoCredit, Section, Select, State, Status, Title, ui,
   useContentWidth } from './ui';
 
 type CatalogPage = { items: Resource[]; hasMore: boolean };
@@ -37,27 +38,35 @@ function CatalogGrid({ items, localFavorites, toggle }: {
   const { open } = useApp();
   const columns = width >= 960 ? 3 : width >= 560 ? 2 : 1;
   return <View style={styles.grid}>
-    {items.map((item) => <View key={item.id} style={{ width: columns === 3 ? '33.333%' : columns === 2 ? '50%' : '100%', padding: 7 }}>
-      <Card mode="outlined" style={{ flex: 1, backgroundColor: colors.surface, borderColor: colors.outlineVariant, borderRadius: 18 }}
-        onPress={() => open({ screen: 'resource', id: item.id, initial: item })} accessibilityLabel={item.title + ', ' + mad(item.daily_price) + ' par jour'}>
-        <View style={{ borderTopLeftRadius: 18, borderTopRightRadius: 18, overflow: 'hidden' }}>
-          <Photo path={item.photos[0]} icon={categoryIcons[item.category] || 'package-variant'} ratio={1.78} />
+    {items.map((item) => <View key={item.id} style={{ width: columns === 3 ? '33.333%' : columns === 2 ? '50%' : '100%', padding: 9 }}>
+      <Card mode="outlined" style={{ flex: 1, backgroundColor: colors.surface, borderColor: colors.outlineVariant, borderRadius: shape.card, overflow: 'hidden' }}
+        onPress={() => open({ screen: 'resource', id: item.id, initial: item })} accessibilityRole="button" accessibilityLabel={item.title + ', ' + item.company + ', ' + item.city + ', ' + mad(item.daily_price) + ' par jour, ' + item.quantity + ' unité(s)'}>
+        <View style={{ borderTopLeftRadius: shape.card, borderTopRightRadius: shape.card, overflow: 'hidden' }}>
+          <Photo path={item.photos[0]} icon={categoryIcons[item.category] || 'package-variant'} ratio={1.5} />
         </View>
         <View style={styles.cardContent}>
           <View style={ui.spread}>
-            <Text variant="labelMedium" style={{ color: colors.onTertiaryContainer, backgroundColor: colors.tertiaryContainer,
-              paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>{item.category}</Text>
+            <Text variant="labelMedium" style={{ color: colors.onPrimaryContainer, backgroundColor: colors.primaryContainer,
+              paddingHorizontal: 9, paddingVertical: 5, borderRadius: 8 }}>{item.category}</Text>
             <Text variant="labelMedium" style={{ color: colors.onSurfaceVariant }}>{states[item.equipment_condition]}</Text>
           </View>
-          <Text variant="titleMedium" style={{ fontWeight: '700' }}>{item.title}</Text>
+          <Text variant="titleMedium">{item.title}</Text>
+          <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>{item.company}</Text>
           <View style={ui.spread}>
             <View style={[ui.row, { flexShrink: 1, gap: 4 }]}>
               <Icon source="map-marker-outline" size={16} color={colors.onSurfaceVariant} />
               <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant, flexShrink: 1 }}>{item.city}</Text>
             </View>
-            <Text variant="titleMedium" style={{ color: colors.primary, fontWeight: '700' }}>{mad(item.daily_price)}
+            <Text variant="titleLarge" style={{ color: colors.primary }}>{mad(item.daily_price)}
               <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}> / jour</Text>
             </Text>
+          </View>
+          <View style={[ui.spread, { borderTopWidth: 1, borderColor: colors.outlineVariant, paddingTop: 12, flexWrap: 'nowrap' }]}>
+            <View style={[ui.row, { gap: 6, flexShrink: 1 }]}>
+              <Icon source="package-variant" size={17} color={colors.onSurfaceVariant} />
+              <Text variant="labelSmall" style={{ color: colors.onSurfaceVariant }}>{item.quantity} unité{item.quantity > 1 ? 's' : ''} au catalogue</Text>
+            </View>
+            <Icon source="arrow-top-right" size={19} color={colors.primary} />
           </View>
         </View>
       </Card>
@@ -74,41 +83,62 @@ export function Home() {
   const { colors } = useTheme();
   const width = useContentWidth();
   const [query, setQuery] = useState('');
+  const [focusedCategory, setFocusedCategory] = useState<number>();
   const list = useLoad(() => catalogRequest(call, {}, 1, online));
   const search = () => explore({ q: query.trim() });
   const split = width >= 720;
+  const categoryColumns = width >= 1000 ? 4 : width >= 640 ? 3 : 2;
+  const categoryTotal = categories.reduce((total, item) => total + (item.listing_count || 0), 0);
+  const featured = list.data?.items.filter((item, index, items) =>
+    items.findIndex((other) => other.category_id === item.category_id) === index).slice(0, 6);
+  const cities = [...new Set(list.data?.items.map((item) => item.city))].sort((a,b) => a.localeCompare(b,'fr'));
   return <Page>
     <View style={[styles.hero, split && { flexDirection: 'row' }]}>
-      <View style={[styles.heroBody, split ? { flex: 1.15, padding: 38 } : { padding: 20 }]}>
-        <Text accessibilityRole="header" variant="headlineLarge" style={{ color: brand.onHero, fontWeight: '800', maxWidth: 500 }}>
-          Le bon matériel,{'\n'}<Text variant="headlineLarge" style={{ color: brand.heroAccent, fontWeight: '800' }}>au bon moment.</Text>
+      <View style={[styles.heroBody, split ? { flex: 1.08, padding: 44 } : { padding: 24 }]}>
+        <Text accessibilityRole="header" variant={split ? 'displayMedium' : 'displaySmall'} style={{ color: brand.onHero, maxWidth: 580 }}>
+          Le bon matériel,{'\n'}<Text variant={split ? 'displayMedium' : 'displaySmall'} style={{ color: brand.heroAccent }}>au bon moment.</Text>
         </Text>
         <Text variant="bodyLarge" style={{ color: brand.heroMuted, maxWidth: 420 }}>
-          Louez du matériel auprès d’entreprises proches de vos projets.
+          Trouvez et louez des équipements professionnels auprès d’entreprises partout au Maroc.
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Searchbar value={query} onChangeText={setQuery} onSubmitEditing={search} placeholder="Que recherchez-vous ?"
             accessibilityLabel="Rechercher un équipement" clearAccessibilityLabel="Effacer la recherche"
-            style={{ flex: 1, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.outlineVariant }}
+            style={{ flex: 1, backgroundColor: colors.surface, borderRadius: shape.control, borderWidth: 1, borderColor: colors.outlineVariant }}
             inputStyle={{ color: colors.onSurface, minWidth: 0 }} iconColor={colors.primary} placeholderTextColor={colors.onSurfaceVariant} />
           <IconButton icon="arrow-right" mode="contained" containerColor={brand.heroAccent} iconColor={brand.hero}
-            style={ui.iconTarget} accessibilityLabel="Lancer la recherche" onPress={search} />
+            style={[ui.iconTarget, { borderRadius: shape.control }]} accessibilityLabel="Lancer la recherche" onPress={search} />
         </View>
       </View>
-      <Image source={require('../../server/demo/excavatrice.jpg')} accessible={false} contentFit="cover"
-        contentPosition="center" style={split ? { flex: 1, minHeight: 320 } : { height: 170 }} />
+      <Image source={require('../../server/demo/catalog-hero.jpg')} accessible={false} contentFit="cover"
+        contentPosition="center" style={split ? { flex: 1, minHeight: 380 } : { height: 192 }} />
     </View>
-    <Section title="Catégories">
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
-        {categories.map((category) => <Chip key={category.id} icon={categoryIcons[category.name] || 'shape-outline'} mode="outlined"
-          onPress={() => explore({ category_id: category.id })} style={{ backgroundColor: colors.surface, minHeight: 48, justifyContent: 'center' }}>
-          {category.name}
-        </Chip>)}
-      </ScrollView>
+    <PhotoCredit path="/demo/catalog-hero.jpg" />
+    <Section title="Explorer par catégorie" action={categoryTotal > 0 ? <Text variant="labelLarge" style={{ color: colors.onSurfaceVariant }}>{categoryTotal} annonces</Text> : undefined}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -5 }}>
+        {categories.map((category) => <View key={category.id} style={{ width: categoryColumns === 4 ? '25%' : categoryColumns === 3 ? '33.333%' : '50%', padding: 6 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={category.name + (category.listing_count !== undefined ? ', ' + category.listing_count + ' annonces' : '')}
+            onPress={() => explore({ category_id: category.id })} onFocus={() => setFocusedCategory(category.id)} onBlur={() => setFocusedCategory(undefined)} style={({ pressed }) => ({
+              flex: 1, minHeight: 112, borderRadius: shape.card, padding: 16, gap: 12, borderWidth: focusedCategory === category.id ? 2 : 1, borderColor: focusedCategory === category.id ? colors.primary : colors.outlineVariant,
+              backgroundColor: pressed ? colors.primaryContainer : colors.surface })}>
+            <View style={[ui.spread, { flexWrap: 'nowrap' }]}>
+              <View style={{ width: 46, height: 46, borderRadius: shape.control, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primaryContainer }}>
+                <Icon source={categoryIcons[category.name] || 'shape-outline'} size={24} color={colors.onPrimaryContainer} />
+              </View>
+              {category.listing_count !== undefined && <Text variant="labelMedium" style={{ color: colors.onSurfaceVariant, backgroundColor: colors.surfaceVariant, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 }}>{category.listing_count}</Text>}
+            </View>
+            <Text variant="titleSmall">{category.name}</Text>
+          </Pressable>
+        </View>)}
+      </View>
     </Section>
-    <Section title="Dernières annonces" action={<Button onPress={() => explore({})} icon="arrow-right" contentStyle={{ flexDirection: 'row-reverse' }}>{width < 620 ? 'Tout voir' : 'Voir le catalogue'}</Button>}>
+    {cities.length > 1 && <Section title="Trouver près de vous">
+      <View style={ui.row}>{cities.map((city) => <Chip key={city} icon="map-marker-outline" mode="outlined"
+        onPress={() => explore({ city })} style={{ minHeight: 48, justifyContent: 'center', backgroundColor: colors.surface }}>{city}</Chip>)}</View>
+    </Section>}
+    <Section title="Matériel à découvrir" action={<Button onPress={() => explore({})} icon="arrow-right" contentStyle={{ flexDirection: 'row-reverse' }}>{width < 620 ? 'Tout voir' : 'Voir le catalogue'}</Button>}>
       <Pending error={list.error} loading={list.loading} refresh={list.reload}>
-        {list.data?.items.length ? <CatalogGrid items={list.data.items.slice(0, 6)} /> : undefined}
+        {featured?.length ? <CatalogGrid items={featured} /> : undefined}
       </Pending>
     </Section>
     <Panel>
@@ -116,6 +146,7 @@ export function Home() {
       <Text variant="bodyMedium">Décrivez le matériel recherché et recevez des offres d’entreprises.</Text>
       <Button mode="outlined" style={{ alignSelf: 'flex-start' }} icon="clipboard-text-outline" onPress={() => go('publish')}>Décrire mon besoin</Button>
     </Panel>
+    <Button icon="information-outline" style={{ alignSelf: 'flex-start' }} onPress={() => void Linking.openURL(mediaUri('/demo/credits.html'))}>Crédits et licences des photos</Button>
   </Page>;
 }
 
@@ -158,16 +189,18 @@ export function Catalog({ initial }: { initial: Filters }) {
       quantity: count ? Number(count) : undefined, sort });
     void rememberSearch(q).then(recentSearches).then(setRecent).catch(() => {});
   }
-  return <Page>
+  return <Page key={page}>
     <Title description="Trouvez du matériel disponible pour votre prochain projet.">Explorer</Title>
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 12, padding: 16, backgroundColor: colors.surface, borderRadius: shape.card, borderWidth: 1, borderColor: colors.outlineVariant }}>
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <Searchbar placeholder="Matériel, équipement…" value={query} onChangeText={setQuery} onSubmitEditing={() => apply()}
           clearAccessibilityLabel="Effacer la recherche" accessibilityLabel="Rechercher dans le catalogue"
-          style={{ flex: 1 }} inputStyle={{ minWidth: 0 }} />
-        <IconButton icon="magnify" mode="contained" style={ui.iconTarget} accessibilityLabel="Rechercher" onPress={() => apply()} />
+          style={{ flex: 1, backgroundColor: colors.surfaceVariant, borderRadius: shape.control }} inputStyle={{ minWidth: 0 }} />
+        <IconButton icon="magnify" mode="contained" containerColor={colors.primary} iconColor={colors.onPrimary} style={[ui.iconTarget, { borderRadius: shape.control }]} accessibilityLabel="Rechercher" onPress={() => apply()} />
       </View>
       <View style={ui.row}>
+        <Select label="Catégorie" value={category} set={(value) => { setCategory(value); setPage(1); setFilters({ ...filters, category_id: value || undefined }); }}
+          options={[{ value: 0, label: 'Toutes les catégories' }, ...categories.map((item) => ({ value: item.id, label: item.name + (item.listing_count !== undefined ? ' (' + item.listing_count + ')' : '') }))]} />
         <Button mode={expanded ? 'contained-tonal' : 'outlined'} icon="tune-variant" onPress={() => setExpanded(!expanded)}
           accessibilityState={{ expanded }}>Filtres et tri</Button>
         {filters.category_id ? <Chip onClose={() => { setCategory(0); setPage(1); setFilters({ ...filters, category_id: undefined }); }}
@@ -177,8 +210,6 @@ export function Catalog({ initial }: { initial: Filters }) {
       </View>
       {expanded && <Panel>
         <Field label="Ville" value={city} onChangeText={setCity} />
-        <Select label="Catégorie" value={category} set={setCategory}
-          options={[{ value: 0, label: 'Toutes les catégories' }, ...categories.map((item) => ({ value: item.id, label: item.name }))]} />
         <Select label="État" value={equipment} set={setEquipment} options={[{ value: '', label: 'Tous les états' }, ...conditionOptions]} />
         <Field label="Prix minimum (MAD / jour)" value={min} onChangeText={setMin} keyboardType="decimal-pad" />
         <Field label="Prix maximum (MAD / jour)" value={max} onChangeText={setMax} keyboardType="decimal-pad" />
@@ -198,8 +229,12 @@ export function Catalog({ initial }: { initial: Filters }) {
         {recent.map((search) => <Chip key={search} icon="history" style={{ minHeight: 48, justifyContent: 'center' }} onPress={() => apply(search)}>{search}</Chip>)}
       </View>}
     </View>
+    {!list.loading && list.data && <Text variant="labelLarge" style={{ color: colors.onSurfaceVariant }} accessibilityLiveRegion="polite">
+      {list.data.items.length} annonce{list.data.items.length > 1 ? 's' : ''} affichée{list.data.items.length > 1 ? 's' : ''}
+      {list.data.hasMore ? ' · d’autres résultats disponibles' : ''}
+    </Text>}
     <Pending error={list.error} loading={list.loading} refresh={list.reload}>
-      {list.data && (list.data.items.length ? <CatalogGrid items={list.data.items} /> :
+      {!list.loading && list.data && (list.data.items.length ? <CatalogGrid items={list.data.items} /> :
         <State icon="magnify" title="Aucune annonce correspondante"
           detail={online ? 'Modifiez vos filtres ou publiez votre besoin.' : 'Aucune annonce enregistrée ne correspond à ces critères.'}
           action={online && <Button mode="contained-tonal" onPress={() => requireCompany({ screen: 'needForm' })}>Publier un besoin</Button>} />)}
@@ -209,6 +244,7 @@ export function Catalog({ initial }: { initial: Filters }) {
       <Text>Page {page}</Text>
       <Button disabled={!list.data?.hasMore || list.loading} onPress={() => setPage(page + 1)}>Suivant</Button>
     </View>}
+    <Button icon="information-outline" style={{ alignSelf: 'flex-start' }} onPress={() => void Linking.openURL(mediaUri('/demo/credits.html'))}>Crédits et licences des photos</Button>
   </Page>;
 }
 
@@ -257,16 +293,17 @@ export function ResourceDetails({ id, initial }: { id: number; initial?: Resourc
     <Pending error={list.error} loading={list.loading} refresh={list.reload}>
       {item && <>
         <Title description={item.category + ' · ' + item.city}>{item.title}</Title>
-        <View style={{ borderRadius: 20, overflow: 'hidden' }}>
+        <View style={{ borderRadius: shape.feature, overflow: 'hidden' }}>
           <Photo path={item.photos[current]} label={item.photos.length ? item.title + ', photo ' + (current + 1) : undefined} />
         </View>
+        <PhotoCredit path={item.photos[current]} />
         {item.photos.length > 1 && <View style={ui.spread}>
           <IconButton accessibilityLabel="Photo précédente" style={ui.iconTarget} icon="chevron-left" disabled={current === 0} onPress={() => setCurrent(current - 1)} />
           <Text>Photo {current + 1} sur {item.photos.length}</Text>
           <IconButton accessibilityLabel="Photo suivante" style={ui.iconTarget} icon="chevron-right" disabled={current >= item.photos.length - 1} onPress={() => setCurrent(current + 1)} />
         </View>}
         <View style={ui.spread}>
-          <Text variant="headlineSmall" style={{ color: colors.primary, fontWeight: '700' }}>{mad(item.daily_price)} <Text variant="bodyMedium">/ jour / unité</Text></Text>
+          <Text variant="headlineSmall" style={{ color: colors.primary }}>{mad(item.daily_price)} <Text variant="bodyMedium">/ jour / unité</Text></Text>
           <Status value={item.equipment_condition} />
         </View>
         {!online && <Text variant="bodyMedium">{offlineCopy}</Text>}
@@ -287,6 +324,7 @@ export function ResourceDetails({ id, initial }: { id: number; initial?: Resourc
               feedback(active ? 'Retirée des favoris.' : 'Ajoutée aux favoris.');
             });
           }}>{favorites.data?.some((favorite) => favorite.id === id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}</Button>}
+        {mine && <AvailabilityCalendar item={item} />}
         {canRent && <ReservationForm item={item} />}
         {canRent && <ReportForm resourceId={id} />}
       </>}
@@ -306,6 +344,7 @@ function ReservationForm({ item }: { item: Resource }) {
   const valid = days > 0 && Number.isInteger(qty) && qty >= 1 && qty <= item.quantity;
   return <Panel>
     <Text variant="titleLarge" accessibilityRole="header">Demander une réservation</Text>
+    <AvailabilityCalendar item={item} selected={start} choose={(date) => { setStart(date); setEnd(''); setQuote(undefined); }} />
     <Dates start={start} end={end} setStart={(value) => { setStart(value); setQuote(undefined); }}
       setEnd={(value) => { setEnd(value); setQuote(undefined); }} />
     <Field label="Quantité" value={quantity} keyboardType="number-pad" maxLength={4} onChangeText={setQuantity} />
@@ -418,9 +457,9 @@ export function CompanyDetails({ id }: { id: number }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { backgroundColor: brand.hero, borderRadius: 24, overflow: 'hidden' },
-  heroBody: { gap: 20, justifyContent: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -7 },
-  cardContent: { padding: 18, gap: 10 },
+  hero: { backgroundColor: brand.hero, borderRadius: shape.hero, overflow: 'hidden' },
+  heroBody: { gap: 22, justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -9 },
+  cardContent: { padding: 20, gap: 11 },
   favorite: { position: 'absolute', top: 10, right: 10, width: 48, height: 48 },
 });

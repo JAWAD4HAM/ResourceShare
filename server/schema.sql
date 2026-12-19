@@ -122,6 +122,91 @@ CREATE TABLE IF NOT EXISTS reservations (
   FOREIGN KEY (offer_id) REFERENCES offers(id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS reservation_messages (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  reservation_id INT UNSIGNED NOT NULL,
+  sender_id INT UNSIGNED NOT NULL,
+  body VARCHAR(2000) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (reservation_id, id),
+  FOREIGN KEY (reservation_id) REFERENCES reservations(id),
+  FOREIGN KEY (sender_id) REFERENCES companies(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS rental_documents (
+  reservation_id INT UNSIGNED NOT NULL,
+  kind ENUM('contract','invoice') NOT NULL,
+  payload JSON NOT NULL,
+  issued_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (reservation_id, kind),
+  FOREIGN KEY (reservation_id) REFERENCES reservations(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS rental_deposits (
+  reservation_id INT UNSIGNED PRIMARY KEY,
+  amount INT UNSIGNED NOT NULL CHECK (amount > 0),
+  status ENUM('proposed','accepted','held','return_pending','returned','cancelled') NOT NULL DEFAULT 'proposed',
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (reservation_id) REFERENCES reservations(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS rental_inspections (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  reservation_id INT UNSIGNED NOT NULL,
+  author_id INT UNSIGNED NOT NULL,
+  stage ENUM('before','after') NOT NULL,
+  equipment_condition ENUM('new','excellent','good','fair') NOT NULL,
+  notes VARCHAR(2000) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (reservation_id, author_id, stage),
+  FOREIGN KEY (reservation_id) REFERENCES reservations(id),
+  FOREIGN KEY (author_id) REFERENCES companies(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS inspection_photos (
+  id CHAR(36) CHARACTER SET ascii PRIMARY KEY,
+  reservation_id INT UNSIGNED NOT NULL,
+  author_id INT UNSIGNED NOT NULL,
+  stage ENUM('before','after') NOT NULL,
+  inspection_id INT UNSIGNED DEFAULT NULL,
+  image MEDIUMBLOB NOT NULL,
+  INDEX (reservation_id, author_id, stage),
+  FOREIGN KEY (reservation_id) REFERENCES reservations(id),
+  FOREIGN KEY (author_id) REFERENCES companies(id),
+  FOREIGN KEY (inspection_id) REFERENCES rental_inspections(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS rental_incidents (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  reservation_id INT UNSIGNED NOT NULL,
+  reporter_id INT UNSIGNED NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  description VARCHAR(2000) NOT NULL,
+  status ENUM('open','resolved') NOT NULL DEFAULT 'open',
+  resolution VARCHAR(2000) DEFAULT NULL,
+  resolved_by INT UNSIGNED DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  resolved_at DATETIME DEFAULT NULL,
+  INDEX (reservation_id, id),
+  FOREIGN KEY (reservation_id) REFERENCES reservations(id),
+  FOREIGN KEY (reporter_id) REFERENCES companies(id),
+  FOREIGN KEY (resolved_by) REFERENCES companies(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS resource_maintenance (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  resource_id INT UNSIGNED NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  description VARCHAR(2000) NOT NULL,
+  planned_date DATE NOT NULL,
+  status ENUM('planned','in_progress','completed','cancelled') NOT NULL DEFAULT 'planned',
+  cost INT UNSIGNED DEFAULT NULL,
+  completed_at DATETIME DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (resource_id,id),
+  FOREIGN KEY (resource_id) REFERENCES resources(id)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS favorites (
   company_id INT UNSIGNED NOT NULL,
   resource_id INT UNSIGNED NOT NULL,
@@ -180,3 +265,20 @@ CREATE TABLE IF NOT EXISTS moderation (
 INSERT IGNORE INTO categories (id, name) VALUES
  (1, 'Informatique'), (2, 'Outillage'), (3, 'Espaces professionnels'), (4, 'Véhicules'),
  (5, 'BTP'), (6, 'Agriculture'), (7, 'Machines industrielles');
+
+
+INSERT IGNORE INTO categories (name) VALUES
+ ('Énergie et air comprimé'), ('Bureautique'), ('Audiovisuel'), ('Événementiel'),
+ ('Logistique et manutention'), ('Nettoyage professionnel'), ('Restauration'), ('Santé');
+
+CREATE TABLE IF NOT EXISTS demo_seed_versions (
+  version VARCHAR(60) PRIMARY KEY,
+  installed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+
+INSERT IGNORE INTO categories (name) VALUES
+ ('Levage et accès en hauteur'), ('Mesure et topographie'), ('Climatisation et ventilation'),
+ ('Jardinage et espaces verts'), ('Sécurité et signalisation'), ('Télécommunications'),
+ ('Remorques et transport spécialisé'), ('Sports et fitness'), ('Laboratoire et contrôle'),
+ ('Sanitaires et hygiène');

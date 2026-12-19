@@ -22,20 +22,25 @@ serveMedia.get('/:file', async (req, res) => {
   res.set('Cache-Control', 'public, max-age=86400').type('jpeg').send(record.image);
 });
 
-export const uploadMedia = Router();
-uploadMedia.post('/', rateLimit({ windowMs: 60_000, limit: 12, standardHeaders: 'draft-8', legacyHeaders: false,
-  message: { error: 'Limite d’import atteinte. Réessayez dans une minute.' } }),
-express.raw({ limit: '10mb', type: 'application/octet-stream', inflate: false }), async (req, res) => {
-  requireRule(Buffer.isBuffer(req.body) && req.body.length > 0, 422, 'Sélectionnez une image.');
+export async function normalizeImage(buffer) {
   let image;
   try {
-    const source = sharp(req.body, { limitInputPixels: 36_000_000, failOn: 'error' });
+    const source = sharp(buffer, { limitInputPixels: 36_000_000, failOn: 'error' });
     const { format } = await source.metadata();
     requireRule(['jpeg', 'png', 'webp', 'heif'].includes(format), 422, 'Format d’image incompatible.');
     image = await source.rotate().resize({ width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 83 }).toBuffer();
   } catch {
     requireRule(false, 422, 'Utilisez une photo JPEG, PNG, WebP ou HEIF de taille compatible.');
   }
+  return image;
+}
+
+export const uploadMedia = Router();
+uploadMedia.post('/', rateLimit({ windowMs: 60_000, limit: 12, standardHeaders: 'draft-8', legacyHeaders: false,
+  message: { error: 'Limite d’import atteinte. Réessayez dans une minute.' } }),
+express.raw({ limit: '10mb', type: 'application/octet-stream', inflate: false }), async (req, res) => {
+  requireRule(Buffer.isBuffer(req.body) && req.body.length > 0, 422, 'Sélectionnez une image.');
+  const image = await normalizeImage(req.body);
   const mediaId = randomUUID();
   await rows(db, 'INSERT INTO media VALUES (?,?,?)', [mediaId, req.user.id, image]);
   res.status(201).json({ path: '/media/' + mediaId + '.jpg' });

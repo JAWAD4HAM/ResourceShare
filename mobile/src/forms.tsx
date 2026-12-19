@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import { IconButton, Text, TextInput, useTheme } from 'react-native-paper';
+import { Icon, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
 import { choosePhoto } from './api';
 import { useAction, useApp, useLoad } from './app-state';
 import { Dates, validDates } from './catalog';
-import { mad, states } from './theme';
+import { mad, shape, states } from './theme';
 import type { Condition, Need, Resource, Route, User } from './types';
-import { Button, amount, Entry, ErrorLine, Field, Page, Panel, Pending, Photo, Select, Status, Title, WorkspaceHeader, ui,
+import { BrandMark, Button, amount, Entry, ErrorLine, Field, Page, Panel, Pending, Photo, Select, Status, Title, WorkspaceHeader, ui,
   useContentWidth } from './ui';
 
 export function SignIn({ register, next }: { register?: boolean; next?: Route }) {
@@ -21,6 +21,7 @@ export function SignIn({ register, next }: { register?: boolean; next?: Route })
   return <Page narrow>
     <View style={ui.form}>
       <Panel>
+        <View style={[ui.row, { paddingBottom: 10 }]}><BrandMark /><Text variant="titleMedium">ResourceShare</Text></View>
         <Title description={create ? 'Créez un compte pour louer et partager du matériel professionnel.' : 'Accédez à votre espace ResourceShare.'}>
           {create ? 'Créer un compte entreprise' : 'Se connecter'}
         </Title>
@@ -52,15 +53,22 @@ export function SignIn({ register, next }: { register?: boolean; next?: Route })
 export function Publication() {
   const { requireCompany, online } = useApp();
   const wide = useContentWidth() >= 650;
+  const { colors } = useTheme();
   return <Page>
     <Title description="Mettez du matériel à disposition ou recherchez un équipement.">Publier</Title>
     <View style={[ui.section, wide && { flexDirection: 'row', alignItems: 'flex-start' }]}>
       <View style={wide && { flex: 1 }}><Panel>
+        <View style={{ width: 60, height: 60, borderRadius: shape.control, backgroundColor: colors.primaryContainer, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon source="package-variant-closed" size={30} color={colors.onPrimaryContainer} />
+        </View>
         <Text variant="titleLarge">Une ressource à louer</Text>
         <Text>Ajoutez votre équipement, ses photos, son tarif et ses disponibilités au catalogue.</Text>
         <Button mode="contained" icon="plus" disabled={!online} onPress={() => requireCompany({ screen: 'resourceForm' })}>Publier une ressource</Button>
       </Panel></View>
       <View style={wide && { flex: 1 }}><Panel>
+        <View style={{ width: 60, height: 60, borderRadius: shape.control, backgroundColor: colors.tertiaryContainer, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon source="clipboard-search-outline" size={30} color={colors.onTertiaryContainer} />
+        </View>
         <Text variant="titleLarge">Un besoin de matériel</Text>
         <Text>Indiquez les dates et le budget de la location pour recevoir des offres.</Text>
         <Button mode="outlined" icon="clipboard-text-outline" disabled={!online} onPress={() => requireCompany({ screen: 'needForm' })}>Publier un besoin</Button>
@@ -217,11 +225,12 @@ export function MyResources() {
         <View style={[ui.row, { alignItems: 'flex-start', flexWrap: 'nowrap', gap: 12 }]}>
           <View style={{ width: 68, borderRadius: 10, overflow: 'hidden' }}><Photo path={item.photos[0]} ratio={1} /></View>
           <View style={{ flex: 1, gap: 4 }}>
-            <Text variant="titleMedium" style={{ fontWeight: '700' }}>{item.title}</Text>
+            <Text variant="titleMedium" >{item.title}</Text>
             <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>{mad(item.daily_price)} / jour · {item.quantity} unité(s)</Text>
             <Status value={item.status} />
           </View>
         </View>
+        <Button mode="outlined" icon="wrench-outline" onPress={() => open({ screen: 'maintenance', id: item.id })}>Maintenance</Button>
         {['published', 'archived'].includes(item.status) && <View style={ui.row}>
           <Button disabled={!online || action.busy} onPress={() => open({ screen: 'resourceForm', item })}>Modifier</Button>
           <Button disabled={!online || action.busy} onPress={() => confirm(item.status === 'published' ? 'Archiver l’annonce ?' : 'Republier l’annonce ?',

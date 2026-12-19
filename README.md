@@ -75,6 +75,15 @@ Les comptes ci-dessous partagent le mot de passe `DemoResource!2026`. Les locati
 | EventPro | `eventpro@demo.resourceshare.test` | Salle de réunion et besoin de cinq vidéoprojecteurs |
 | TechPro | `techpro@demo.resourceshare.test` | Vidéoprojecteurs et offre en attente |
 | Atlas Mobilité | `atlas@demo.resourceshare.test` | Fourgon utilitaire |
+| AgroAtlas | `agroatlas@demo.resourceshare.test` | Tracteur, irrigation et motoculteurs |
+| Maghreb Logistique | `maghreblog@demo.resourceshare.test` | Chariot élévateur et transpalettes |
+| AtelierPro | `atelierpro@demo.resourceshare.test` | Machines industrielles et air comprimé |
+| CleanPro | `cleanpro@demo.resourceshare.test` | Matériel de nettoyage, location en cours et incident |
+| GastroPro | `gastropro@demo.resourceshare.test` | Cuisine, buffet et conservation |
+| OfficePro | `officepro@demo.resourceshare.test` | Bureautique, espaces et salle de formation |
+| MediEquip | `mediequip@demo.resourceshare.test` | Mobilier et matériel professionnel de santé |
+| SportPro | `sportpro@demo.resourceshare.test` | Matériel de fitness |
+| LabPro | `labpro@demo.resourceshare.test` | Équipement de laboratoire |
 | Administration | `admin@demo.resourceshare.test` | Supervision et modération |
 
 1. Connectez-vous à BuildPro puis ouvrez **Activité → Locations** pour accepter la demande concernant la bétonnière.
@@ -83,7 +92,7 @@ Les comptes ci-dessous partagent le mot de passe `DemoResource!2026`. Les locati
 4. Signalez une annonce depuis sa fiche avec un compte entreprise. Dans l’espace d’administration, ouvrez **Signalements**, examinez l’annonce, puis consignez votre décision.
 5. Consultez une fiche et attendez le téléchargement des données. Coupez l’accès à l’API et rouvrez l’application. La fiche et les résultats déjà téléchargés restent consultables. Vérifiez l’indication hors ligne et reconnectez-vous pour actualiser les données.
 
-Les photos de démonstration ont été générées pour illustrer les inventaires fictifs.
+Le jeu initial enrichi comprend 25 catégories, 51 annonces illustrées et 14 entreprises fictives dans six villes. Il contient aussi des locations aux différentes étapes, des messages, des documents PDF, des cautions, des états des lieux, des incidents et des interventions de maintenance. Les photos réelles d’illustration proviennent de Wikimedia Commons et leurs auteurs et licences sont détaillés dans `server/demo/credits.html`. Elles ne constituent pas des photos contractuelles des annonces fictives. Le catalogue enrichi est installé une seule fois sur les bases de démonstration existantes.
 
 ## Architecture
 

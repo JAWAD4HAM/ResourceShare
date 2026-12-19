@@ -6,6 +6,7 @@ import { auth, authenticate, companyOnly, role } from './auth.js';
 import { serveMedia, uploadMedia } from './media.js';
 import { publicApi, resources } from './resources.js';
 import { rentals, needs } from './rentals.js';
+import { operations, inspectionUploads, maintenance } from './operations.js';
 import { activity } from './activity.js';
 import { admin } from './admin.js';
 
@@ -43,11 +44,12 @@ app.use('/api', (_req, res, next) => {
   next();
 });
 app.use('/api/uploads', authenticate, companyOnly, uploadMedia);
+app.use('/api/inspection-uploads', authenticate, companyOnly, inspectionUploads);
 app.use('/api', express.json({ limit: '64kb' }));
 app.use('/api/auth', auth);
 app.use('/api/public', publicApi);
-app.use('/api/resources', authenticate, companyOnly, resources);
-app.use('/api/reservations', authenticate, companyOnly, rentals);
+app.use('/api/resources', authenticate, companyOnly, resources, maintenance);
+app.use('/api/reservations', authenticate, companyOnly, rentals, operations);
 app.use('/api/needs', authenticate, companyOnly, needs);
 app.use('/api/activity', authenticate, companyOnly, activity);
 app.use('/api/admin', authenticate, role('admin'), admin);

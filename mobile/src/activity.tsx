@@ -4,11 +4,13 @@ import { Icon, SegmentedButtons, Text, useTheme } from 'react-native-paper';
 import { useAction, useApp, useLoad } from './app-state';
 import { Button, amount, Entry, ErrorLine, Field, Metrics, Page, Panel, Pending, Section, Select, Status, Title,
   WorkspaceHeader, ui } from './ui';
-import { dateLabel, mad, today } from './theme';
+import { RentalOperations } from './operations';
+import { RentalDocuments } from './rental-tools';
+import { shape, dateLabel, mad, today } from './theme';
 import type { Dashboard, Need, Notice, Offer, Rental, Resource } from './types';
 
 export function CompanyWorkspace() {
-  const { user, online, call, open, go } = useApp();
+  const { user, online, call, open, go, explore, categories } = useApp();
   const metrics = useLoad(() => call<Dashboard>('/activity/dashboard'), [user?.id]);
   const stats = metrics.data;
   return <Page>
@@ -16,7 +18,12 @@ export function CompanyWorkspace() {
       <View style={ui.row}>
         <Button mode="contained" icon="plus" disabled={!online} onPress={() => open({ screen: 'resourceForm' })}>Publier une annonce</Button>
         <Button mode="contained-tonal" icon="package-variant" onPress={() => open({ screen: 'myResources' })}>Mes annonces</Button>
+        <Button mode="contained-tonal" icon="compass-outline" onPress={() => explore({})}>Explorer le matériel</Button>
+        <Button mode="contained-tonal" icon="chart-bar" onPress={() => open({ screen: 'finances' })}>Finances</Button>
+        <Button mode="contained-tonal" icon="message-text-outline" onPress={() => open({ screen: 'messages' })}>Messagerie</Button>
       </View>
+      {categories.length > 0 && <Text variant="bodyMedium">{categories.length} catégories du réseau
+        {categories.some((category) => category.listing_count !== undefined) ? ' · ' + categories.reduce((total, category) => total + (category.listing_count || 0), 0) + ' annonces à explorer' : ''}</Text>}
     </WorkspaceHeader>
     <Section title="Tableau de bord">
       <Pending error={metrics.error} loading={metrics.loading} refresh={metrics.reload}>
@@ -50,7 +57,10 @@ export function Activity() {
     <Button disabled={!online} mode="contained" icon="login" onPress={() => open({ screen: 'auth', next: { screen: 'tab', name: 'activity' } })}>Se connecter</Button>
   </Page>;
   return <Page>
-    <Title description="Suivez vos locations, vos besoins et vos offres.">Activité</Title>
+    <View style={ui.spread}>
+      <Title description="Suivez vos locations, vos besoins et vos offres.">Activité</Title>
+      <Button mode="contained-tonal" icon="message-text-outline" onPress={() => open({ screen: 'messages' })}>Messagerie</Button>
+    </View>
     <SegmentedButtons style={{ width: '100%', maxWidth: 480 }} value={area} onValueChange={setArea} density="regular" buttons={[
       { value: 'rentals', label: 'Locations', accessibilityLabel: 'Locations' },
       { value: 'needs', label: 'Besoins', accessibilityLabel: 'Besoins' },
@@ -114,22 +124,47 @@ export function ReservationDetails({ id }: { id: number }) {
       <Button icon="domain" onPress={() => open({ screen: 'company', id: owner ? item.renter_id : item.owner_id })}>{owner ? item.renter : item.owner}</Button>
     </View>
     <Panel>
-      <Text variant="titleMedium">{dateLabel(item.start_date)} → {dateLabel(item.end_date)}</Text>
-      <Text>Fin exclue · {item.quantity} unité(s)</Text>
-      <Text variant="titleLarge" style={{ color: colors.primary }}>{mad(item.total_price)} au total</Text>
-      <Text variant="bodySmall">{item.offer_id ? 'Montant convenu dans l’offre' : mad(item.daily_price) + ' / jour / unité, tarif convenu'}</Text>
+      <View style={ui.row}>
+        <View style={{ width: 42, height: 42, borderRadius: shape.control, backgroundColor: colors.primaryContainer, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon source="calendar-range-outline" size={23} color={colors.onPrimaryContainer} />
+        </View>
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text variant="titleMedium">{dateLabel(item.start_date)} → {dateLabel(item.end_date)}</Text>
+          <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>Fin exclue · {item.quantity} unité(s)</Text>
+        </View>
+      </View>
+      <View style={{ paddingTop: 16, gap: 4, borderTopWidth: 1, borderColor: colors.outlineVariant }}>
+        <Text variant="labelLarge" style={{ color: colors.onSurfaceVariant }}>Montant total</Text>
+        <Text variant="headlineLarge" style={{ color: colors.primary }}>{mad(item.total_price)}</Text>
+        <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>{item.offer_id ? 'Montant convenu dans l’offre' : mad(item.daily_price) + ' / jour / unité, tarif convenu'}</Text>
+      </View>
     </Panel>
+    <Button mode="contained-tonal" icon="message-text-outline" onPress={() => open({ screen: 'conversation', id })}>Contacter votre partenaire</Button>
+    <RentalDocuments item={item} />
     {progress >= 0 && <Section title="Suivi de la location">
-      <View style={ui.stack}>{lifecycle.map(([status, name], position) => <View key={status} style={ui.row}>
-        <Icon source={position < progress ? 'check-circle-outline' : position === progress ? 'record-circle-outline' : 'circle-outline'}
-          size={20} color={position <= progress ? colors.primary : colors.onSurfaceVariant} />
-        <Text variant="bodyMedium">{name}{position === progress ? ' · Étape actuelle' : position < progress ? ' · Terminée' : ''}</Text>
-      </View>)}</View>
+      <Panel>
+        <View style={{ gap: 0 }}>{lifecycle.map(([status, name], position) => <View key={status} style={{ flexDirection: 'row', alignItems: 'stretch', gap: 12 }}>
+          <View style={{ width: 34, alignItems: 'center' }}>
+            <View style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
+              backgroundColor: position <= progress ? colors.primaryContainer : colors.surfaceVariant }}>
+              <Icon source={position < progress ? 'check' : position === progress ? 'record-circle-outline' : 'circle-outline'}
+                size={19} color={position <= progress ? colors.onPrimaryContainer : colors.onSurfaceVariant} />
+            </View>
+            {position < lifecycle.length - 1 && <View style={{ flex: 1, width: 2, minHeight: 16, backgroundColor: position < progress ? colors.primary : colors.outlineVariant }} />}
+          </View>
+          <View style={{ flex: 1, paddingTop: 6, paddingBottom: position === lifecycle.length - 1 ? 0 : 18, gap: 3 }}>
+            <Text variant="titleSmall">{name}</Text>
+            {position <= progress && <Text variant="bodySmall" style={{ color: position === progress ? colors.primary : colors.onSurfaceVariant }}>
+              {position === progress ? 'Étape actuelle' : 'Terminée'}
+            </Text>}
+          </View>
+        </View>)}</View>
+      </Panel>
     </Section>}
     {item.status === 'confirmed' && <Text>{myCollection ? 'Remise enregistrée. En attente de votre partenaire.' :
       today() < item.start_date ? 'La remise peut être confirmée à partir du ' + dateLabel(item.start_date) + '.' :
-        'Confirmez la remise après la récupération du matériel.'}</Text>}
-    {item.status === 'in_progress' && myReturn ? <Text>Restitution enregistrée. En attente de votre partenaire.</Text> : null}
+        'Vous pouvez enregistrer l’état des lieux ci-dessous avant de confirmer la remise du matériel.'}</Text>}
+    {item.status === 'in_progress' && <Text>{myReturn ? 'Restitution enregistrée. En attente de votre partenaire.' : 'Vous pouvez enregistrer l’état des lieux ci-dessous avant de confirmer la restitution.'}</Text>}
     <ErrorLine error={action.error || list.error} />
     {steps.map((step) => <Button key={step.action} disabled={!online || action.busy} mode={step.primary ? 'contained' : 'outlined'}
       onPress={() => confirm(step.title + ' ?', step.detail, () => void action.run(async () => {
@@ -137,6 +172,7 @@ export function ReservationDetails({ id }: { id: number }) {
         feedback('Réservation mise à jour.');
         refresh();
       }), step.title)}>{step.title}</Button>)}
+    <RentalOperations item={item} />
     {item.status === 'completed' && (item.reviewed ? <Text>Votre avis a été publié.</Text> : <ReviewForm id={id} />)}
   </Page>;
 }

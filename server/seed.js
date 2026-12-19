@@ -1,4 +1,6 @@
 import { db, one, rows, transaction } from './db.js';
+import { seedCatalogExpansion } from './demo-catalog.js';
+import { seedAdditionalCatalog } from './demo-extra.js';
 import { hashPassword, today } from './domain.js';
 
 const demoPassword = 'DemoResource!2026';
@@ -8,7 +10,11 @@ if (process.env.NODE_ENV === 'production') throw new Error('Les données de dém
 try {
   const inserted = await transaction(async (conn) => {
     const adminEmail = 'admin@demo.resourceshare.test';
-    if (await one(conn, 'SELECT id FROM users WHERE email=?', [adminEmail])) return false;
+    if (await one(conn, 'SELECT id FROM users WHERE email=?', [adminEmail])) {
+      const expanded = await seedCatalogExpansion(conn, demoPassword);
+      const additional = await seedAdditionalCatalog(conn, demoPassword);
+      return expanded || additional;
+    }
     const hash = await hashPassword(demoPassword);
     await rows(conn, "INSERT INTO users (email,password_hash,name,role) VALUES (?,?,'Administration démo','admin')", [adminEmail, hash]);
     const companies = {};
@@ -61,6 +67,8 @@ try {
       [companies.buildpro, 'Nouvelle demande · ' + mixer.title, 'reservations', pending.insertId,
         companies.eventpro, 'Nouvelle offre · Cinq vidéoprojecteurs pour une conférence', 'offers', offer.insertId]);
     await rows(conn, 'INSERT INTO favorites VALUES (?,?)', [companies.renovplus, mixer.id]);
+    await seedCatalogExpansion(conn, demoPassword);
+    await seedAdditionalCatalog(conn, demoPassword);
     return true;
   });
   console.log(inserted ? 'Données de démonstration ajoutées.' : 'Les données de démonstration existent déjà.');
