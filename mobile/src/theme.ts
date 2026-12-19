@@ -4,14 +4,14 @@ export const light = {
   ...MD3LightTheme, roundness: 4,
   colors: {
     ...MD3LightTheme.colors,
-    primary: '#00695c', onPrimary: '#ffffff', primaryContainer: '#b8f4e5', onPrimaryContainer: '#003831',
-    secondary: '#59478b', onSecondary: '#ffffff', secondaryContainer: '#e9ddff', onSecondaryContainer: '#2e1e58',
+    primary: '#087c70', onPrimary: '#ffffff', primaryContainer: '#dff4ef', onPrimaryContainer: '#003831',
+    secondary: '#325c68', onSecondary: '#ffffff', secondaryContainer: '#e0eef0', onSecondaryContainer: '#163c45',
     tertiary: '#245981', onTertiary: '#ffffff', tertiaryContainer: '#d2e9ff', onTertiaryContainer: '#063651',
     successContainer: '#d8f3cf', onSuccessContainer: '#173d19',
     warningContainer: '#ffe6b5', onWarningContainer: '#563500',
     error: '#ad2326', onError: '#ffffff', errorContainer: '#ffdad6', onErrorContainer: '#410002',
-    background: '#f5f7fa', surface: '#ffffff', onBackground: '#14243a', onSurface: '#14243a',
-    surfaceVariant: '#e9eff0', onSurfaceVariant: '#475768', outline: '#728193', outlineVariant: '#d4dde4',
+    background: '#f4f7f9', surface: '#ffffff', onBackground: '#14243a', onSurface: '#14243a',
+    surfaceVariant: '#edf2f4', onSurfaceVariant: '#475768', outline: '#728193', outlineVariant: '#d4dde4',
     inverseSurface: '#1d3045', inverseOnSurface: '#f4f7fb', inversePrimary: '#8ae4d2',
     elevation: { level0: 'transparent', level1: '#f0f6f6', level2: '#eaf3f2', level3: '#e3efed', level4: '#e0eeeb', level5: '#dcece8' },
   },
@@ -53,7 +53,7 @@ export const stateTones: Partial<Record<string, Tone>> = {
   suspended: 'error', removed: 'error', refused: 'error', cancelled: 'error',
 };
 
-export const brand = { hero: '#123458', onHero: '#ffffff', heroAccent: '#79ecd0', heroMuted: '#d6e6f5' };
+export const brand = { hero: '#103c40', onHero: '#ffffff', heroAccent: '#91ecd1', heroMuted: '#d5efea' };
 export const mad = (cents: number | string) => Number(cents) / 100 === 0 ? '0 MAD' :
   new Intl.NumberFormat('fr-MA', { maximumFractionDigits: 2 }).format(Number(cents) / 100) + ' MAD';
 export const dateLabel = (date: string) => new Intl.DateTimeFormat('fr-MA', {

@@ -7,7 +7,7 @@ import { useApp } from './app-state';
 import { states, stateTones, toneRoles, type ResourceTheme, type Tone } from './theme';
 
 export const ui = StyleSheet.create({
-  page: { width: '100%', maxWidth: 1200, alignSelf: 'center', padding: 16, paddingBottom: 36, gap: 24 },
+  page: { width: '100%', maxWidth: 1280, alignSelf: 'center', padding: 16, paddingBottom: 36, gap: 28 },
   form: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   spread: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
@@ -16,11 +16,16 @@ export const ui = StyleSheet.create({
   iconTarget: { width: 48, height: 48, margin: 0 },
 });
 
-export const layout = { medium: 600, expanded: 1024, rail: 88, drawer: 248 };
+export const layout = { medium: 600, expanded: 1024 };
 
 export function useContentWidth() {
   const { width } = useWindowDimensions();
-  return width - (width >= layout.expanded ? layout.drawer : width >= layout.medium ? layout.rail : 0);
+  return Math.min(width, 1280);
+}
+
+export function BrandMark() {
+  return <Image source={require('../assets/icon.png')} accessible={false}
+    style={{ width: 40, height: 40, borderRadius: 11, marginRight: 12 }} />;
 }
 
 export function Button({ contentStyle, ...props }: React.ComponentProps<typeof PaperButton>) {
@@ -38,7 +43,7 @@ export function Page({ children, narrow }: { children: ReactNode; narrow?: boole
 export function Title({ children, description }: { children: ReactNode; description?: string }) {
   const { colors } = useTheme();
   return <View style={{ gap: 6 }}>
-    <Text variant="headlineMedium" accessibilityRole="header" style={{ fontWeight: '700' }}>{children}</Text>
+    <Text variant="headlineMedium" accessibilityRole="header" style={{ fontWeight: '800', letterSpacing: -0.6 }}>{children}</Text>
     {description && <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>{description}</Text>}
   </View>;
 }
@@ -55,7 +60,7 @@ export function Section({ title, action, children }: { title: string; action?: R
 
 export function Panel({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
-  return <Surface elevation={0} style={{ padding: 16, borderRadius: 16, gap: 12, borderWidth: 1, borderColor: colors.outlineVariant }}>{children}</Surface>;
+  return <Surface elevation={0} style={{ padding: 20, borderRadius: 18, gap: 14, borderWidth: 1, borderColor: colors.outlineVariant }}>{children}</Surface>;
 }
 
 export function WorkspaceHeader({ title, context, icon, tone = 'primary', children }: {

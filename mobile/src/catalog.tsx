@@ -38,9 +38,9 @@ function CatalogGrid({ items, localFavorites, toggle }: {
   const columns = width >= 960 ? 3 : width >= 560 ? 2 : 1;
   return <View style={styles.grid}>
     {items.map((item) => <View key={item.id} style={{ width: columns === 3 ? '33.333%' : columns === 2 ? '50%' : '100%', padding: 7 }}>
-      <Card mode="outlined" style={{ flex: 1, backgroundColor: colors.surface, borderColor: colors.outlineVariant, borderRadius: 16 }}
+      <Card mode="outlined" style={{ flex: 1, backgroundColor: colors.surface, borderColor: colors.outlineVariant, borderRadius: 18 }}
         onPress={() => open({ screen: 'resource', id: item.id, initial: item })} accessibilityLabel={item.title + ', ' + mad(item.daily_price) + ' par jour'}>
-        <View style={{ borderTopLeftRadius: 16, borderTopRightRadius: 16, overflow: 'hidden' }}>
+        <View style={{ borderTopLeftRadius: 18, borderTopRightRadius: 18, overflow: 'hidden' }}>
           <Photo path={item.photos[0]} icon={categoryIcons[item.category] || 'package-variant'} ratio={1.78} />
         </View>
         <View style={styles.cardContent}>
@@ -79,7 +79,7 @@ export function Home() {
   const split = width >= 720;
   return <Page>
     <View style={[styles.hero, split && { flexDirection: 'row' }]}>
-      <View style={[styles.heroBody, split ? { flex: 1.2, padding: 32 } : { padding: 20 }]}>
+      <View style={[styles.heroBody, split ? { flex: 1.15, padding: 38 } : { padding: 20 }]}>
         <Text accessibilityRole="header" variant="headlineLarge" style={{ color: brand.onHero, fontWeight: '800', maxWidth: 500 }}>
           Le bon matériel,{'\n'}<Text variant="headlineLarge" style={{ color: brand.heroAccent, fontWeight: '800' }}>au bon moment.</Text>
         </Text>
@@ -96,7 +96,7 @@ export function Home() {
         </View>
       </View>
       <Image source={require('../../server/demo/excavatrice.jpg')} accessible={false} contentFit="cover"
-        contentPosition="center" style={split ? { flex: 1, minHeight: 284 } : { height: 136 }} />
+        contentPosition="center" style={split ? { flex: 1, minHeight: 320 } : { height: 170 }} />
     </View>
     <Section title="Catégories">
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 2 }}>
@@ -419,8 +419,8 @@ export function CompanyDetails({ id }: { id: number }) {
 
 const styles = StyleSheet.create({
   hero: { backgroundColor: brand.hero, borderRadius: 24, overflow: 'hidden' },
-  heroBody: { gap: 14, justifyContent: 'center' },
+  heroBody: { gap: 20, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -7 },
-  cardContent: { padding: 14, gap: 8 },
+  cardContent: { padding: 18, gap: 10 },
   favorite: { position: 'absolute', top: 10, right: 10, width: 48, height: 48 },
 });

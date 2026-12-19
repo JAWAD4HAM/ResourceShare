@@ -4,7 +4,7 @@ import { Appbar, Drawer, Searchbar, Switch, Text, useTheme } from 'react-native-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAction, useApp, useLoad } from './app-state';
 import { dateLabel, mad, states } from './theme';
-import { Button, ConnectionNotice, Entry, ErrorLine, Field, Metrics, Page, Panel, Pending, Photo, Section, State, Status,
+import { BrandMark, Button, ConnectionNotice, Entry, ErrorLine, Field, Metrics, Page, Panel, Pending, Photo, Section, State, Status,
   Title, WorkspaceHeader, layout, ui } from './ui';
 import type { Category, Resource } from './types';
 
@@ -47,6 +47,8 @@ export function Administration() {
     setMenu(false);
   }
   const navigation = (Object.keys(sections) as Area[]).map((destination) =>
+    wide ? <Button key={destination} icon={icons[destination]} mode={area === destination ? 'contained-tonal' : 'text'}
+      accessibilityLabel={sections[destination]} onPress={() => navigate(destination)}>{destination === 'audit' ? 'Journal' : sections[destination]}</Button> :
     <Drawer.Item key={destination} label={wide && destination === 'audit' ? 'Journal' : sections[destination]}
       accessibilityLabel={sections[destination]} icon={icons[destination]} active={area === destination}
       onPress={() => navigate(destination)} />);
@@ -55,21 +57,22 @@ export function Administration() {
       {!wide && (focus === undefined ? <Appbar.Action icon="menu" style={ui.iconTarget} accessibilityLabel="Ouvrir le menu d’administration"
         onPress={() => setMenu(true)} /> : <Appbar.BackAction style={ui.iconTarget} accessibilityLabel="Retour à la liste"
         onPress={() => setFocus(undefined)} />)}
+      <BrandMark />
       <Appbar.Content title={<Text variant="titleLarge" numberOfLines={1} style={{ fontWeight: '700' }}>Administration</Text>} />
       <Appbar.Action icon="logout" style={ui.iconTarget} accessibilityLabel="Se déconnecter" disabled={!online || action.busy}
         onPress={() => confirm('Se déconnecter ?', 'Vous quitterez l’espace d’administration.',
           () => void action.run(logout), 'Me déconnecter')} />
     </Appbar.Header>
+    {wide && <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Navigation d’administration"
+      style={{ flexGrow: 0, backgroundColor: colors.surface, borderBottomWidth: 1, borderColor: colors.outlineVariant }}
+      contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 6 }}>
+      {navigation}
+    </ScrollView>}
     <ConnectionNotice />
-    <View style={{ flex: 1, flexDirection: 'row' }}>
-      {wide && <ScrollView accessibilityLabel="Navigation d’administration" style={{ width: layout.drawer, flexGrow: 0,
-        backgroundColor: colors.elevation.level1, borderRightWidth: 1, borderColor: colors.outlineVariant }}
-        contentContainerStyle={{ paddingVertical: 12 }}>{navigation}</ScrollView>}
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Page key={area}>
-          <AdminContent area={area} focus={focus} navigate={navigate} wide={wide} />
-        </Page>
-      </View>
+    <View style={{ flex: 1, minWidth: 0 }}>
+      <Page key={area}>
+        <AdminContent area={area} focus={focus} navigate={navigate} wide={wide} />
+      </Page>
     </View>
     <Modal transparent visible={menu && !wide} onRequestClose={() => setMenu(false)}>
       <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.backdrop }}>
