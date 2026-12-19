@@ -1,7 +1,18 @@
 import mysql from 'mysql2/promise';
+import { execFileSync } from 'node:child_process';
+import { existsSync, realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { db, dbConfig, rows } from './db.js';
 import { hashPassword, password } from './domain.js';
+
+const localConfig = new URL('../.mysql/my.cnf', import.meta.url);
+if (dbConfig.socketPath && !existsSync(dbConfig.socketPath) && existsSync(localConfig)) {
+  const configPath = realpathSync(localConfig);
+  if (dbConfig.socketPath === join(dirname(configPath), 'mysql.sock')) {
+    execFileSync('mysqld', ['--defaults-file=' + configPath, '--daemonize'], { stdio: 'inherit' });
+  }
+}
 
 const conn = await mysql.createConnection({ ...dbConfig, multipleStatements: true });
 try {

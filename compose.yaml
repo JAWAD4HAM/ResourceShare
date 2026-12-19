@@ -1,0 +1,42 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: resourceshare
+      MYSQL_USER: ${RESOURCESHARE_DB_USER:-resourceshare}
+      MYSQL_PASSWORD: ${RESOURCESHARE_DB_PASSWORD:-resourceshare-demo-password}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db-data:/var/lib/mysql
+      - db-socket:/var/run/mysqld
+    healthcheck:
+      # MySQL's temporary initialization server listens only on its socket.
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--silent"]
+      interval: 3s
+      timeout: 3s
+      start_period: 30s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_SOCKET: /var/run/mysqld/mysqld.sock
+      DB_NAME: resourceshare
+      DB_USER: ${RESOURCESHARE_DB_USER:-resourceshare}
+      DB_PASSWORD: ${RESOURCESHARE_DB_PASSWORD:-resourceshare-demo-password}
+    volumes:
+      - db-socket:/var/run/mysqld:ro
+    ports:
+      - "127.0.0.1:${RESOURCESHARE_PORT:-8080}:4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/public/health').then(response => { if (!response.ok) process.exit(1); }).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:
+  db-socket:

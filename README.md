@@ -2,7 +2,23 @@
 
 ResourceShare est une application de location de matériel entre entreprises. Un seul compte entreprise permet de louer du matériel, de publier des ressources et de répondre à des besoins. Le catalogue public est accessible sans compte. L’administration dispose d’un espace distinct.
 
-## Démarrage
+## Démarrage avec Docker
+
+Installez Docker Desktop sous Windows ou macOS, ou Docker Engine avec le module Compose v2 sous Linux. La configuration utilise des conteneurs Linux sur x86-64 et ARM64. Démarrez Docker et lancez cette commande à la racine du dépôt.
+
+```sh
+docker compose up --build --wait
+```
+
+Ouvrez [ResourceShare dans votre navigateur](http://localhost:8080). Docker configure MySQL, installe le schéma et charge les comptes et données de démonstration au premier démarrage. Les comptes sont listés dans la section [Démonstration](#démonstration).
+
+La base MySQL s’appelle `resourceshare`. Pour personnaliser l’utilisateur et le mot de passe de connexion, copiez `.env.example` dans `.env` à la racine et modifiez `RESOURCESHARE_DB_USER` et `RESOURCESHARE_DB_PASSWORD` avant le premier démarrage. Si le volume MySQL existe déjà, modifiez également le compte dans MySQL pour conserver les données du volume.
+
+Pour arrêter l’application, lancez `docker compose down`. Les données restent dans le volume MySQL. Si le port 8080 est occupé, ajoutez `RESOURCESHARE_PORT=8082` dans un fichier `.env` à la racine avant de relancer, puis ouvrez le port 8082.
+
+Cette configuration sert la version web de démonstration sur votre machine. Pour lancer l’application native dans Expo Go, suivez la procédure locale.
+
+## Démarrage sans Docker
 
 Le projet nécessite npm, MySQL 8.0 ou 8.4 et une version compatible de Node.js (22 à partir de 22.13, 24 à partir de 24.3, ou 26 et versions ultérieures). Pour l’application mobile, utilisez Expo Go compatible avec le SDK 58 ou un client de développement Expo compilé avec le SDK 58.
 
@@ -29,6 +45,8 @@ CREATE USER IF NOT EXISTS 'resourceshare'@'localhost' IDENTIFIED BY 'change-this
 GRANT ALL PRIVILEGES ON resourceshare.* TO 'resourceshare'@'localhost';
 ```
 
+Si `DB_SOCKET` pointe vers la base de développement configurée via `.mysql/my.cnf`, la commande `db:setup` démarre cette instance lorsque son socket est absent.
+
 ```sh
 npm run db:setup && npm run db:seed && npm run api
 ```
@@ -38,8 +56,6 @@ Lancez Expo dans un second terminal.
 ```sh
 npm run mobile
 ```
-
-Si la configuration de votre base de développement locale est accessible via `.mysql/my.cnf`, relancez MySQL après un redémarrage du poste avec `mysqld --defaults-file="$(realpath .mysql/my.cnf)" --daemonize` depuis la racine du dépôt.
 
 - Sur un téléphone physique, indiquez `EXPO_PUBLIC_API_URL=http://<IP-du-poste>:4000` dans `mobile/.env`, puis ouvrez le QR code depuis le même réseau local.
 - Pour un émulateur Android, utilisez `http://10.0.2.2:4000`. Pour un simulateur iOS, utilisez `http://localhost:4000`.

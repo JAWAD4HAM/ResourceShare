@@ -10,7 +10,19 @@ import { activity } from './activity.js';
 import { admin } from './admin.js';
 
 export const app = express();
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+const webDist = process.env.WEB_DIST;
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  crossOriginEmbedderPolicy: Boolean(webDist),
+  contentSecurityPolicy: webDist ? {
+    directives: {
+      scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
+      workerSrc: ["'self'", "blob:"],
+      imgSrc: ["'self'", "data:", "blob:"],
+      upgradeInsecureRequests: null,
+    },
+  } : undefined,
+}));
 app.use((req, res, next) => {
   const origin = req.get('origin');
   if (origin && origin === process.env.WEB_ORIGIN) {
@@ -39,6 +51,7 @@ app.use('/api/reservations', authenticate, companyOnly, rentals);
 app.use('/api/needs', authenticate, companyOnly, needs);
 app.use('/api/activity', authenticate, companyOnly, activity);
 app.use('/api/admin', authenticate, role('admin'), admin);
+if (webDist) app.use(express.static(webDist));
 app.use((_req, res) => res.status(404).json({ error: 'Page introuvable.' }));
 app.use((error, _req, res, next) => {
   if (res.headersSent) return next(error);

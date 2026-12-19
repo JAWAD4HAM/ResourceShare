@@ -1,0 +1,12 @@
+*
+!package.json
+!package-lock.json
+!mobile/
+!mobile/**
+!server/
+!server/**
+**/node_modules
+**/.expo
+**/dist
+**/.env*
+**/*.log
