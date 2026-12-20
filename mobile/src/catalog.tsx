@@ -7,7 +7,7 @@ import { useAction, useApp, useLoad } from './app-state';
 import { cachedResource, cachedResources, findCached, readCache, recentResources, recentSearches, rememberSearch,
   removeCachedResource, viewed, writeCache } from './local';
 import { AvailabilityCalendar } from './rental-tools';
-import { brand, shape, categoryIcons, dateLabel, mad, states, today } from './theme';
+import { shape, categoryIcons, dateLabel, mad, states, today } from './theme';
 import type { Company, Condition, Filters, Resource } from './types';
 import { Button, amount, ErrorLine, Field, Page, Panel, Pending, Photo, PhotoCredit, Section, Select, State, Status, Title, ui,
   useContentWidth } from './ui';
@@ -93,12 +93,12 @@ export function Home() {
     items.findIndex((other) => other.category_id === item.category_id) === index).slice(0, 6);
   const cities = [...new Set(list.data?.items.map((item) => item.city))].sort((a,b) => a.localeCompare(b,'fr'));
   return <Page>
-    <View style={[styles.hero, split && { flexDirection: 'row' }]}>
+    <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }, split && { flexDirection: 'row' }]}>
       <View style={[styles.heroBody, split ? { flex: 1.08, padding: 44 } : { padding: 24 }]}>
-        <Text accessibilityRole="header" variant={split ? 'displayMedium' : 'displaySmall'} style={{ color: brand.onHero, maxWidth: 580 }}>
-          Le bon matériel,{'\n'}<Text variant={split ? 'displayMedium' : 'displaySmall'} style={{ color: brand.heroAccent }}>au bon moment.</Text>
+        <Text accessibilityRole="header" variant={split ? 'displayMedium' : 'displaySmall'} style={{ color: colors.onSurface, maxWidth: 580 }}>
+          Le bon matériel,{'\n'}<Text variant={split ? 'displayMedium' : 'displaySmall'} style={{ color: colors.primary }}>au bon moment.</Text>
         </Text>
-        <Text variant="bodyLarge" style={{ color: brand.heroMuted, maxWidth: 420 }}>
+        <Text variant="bodyLarge" style={{ color: colors.onSurfaceVariant, maxWidth: 420 }}>
           Trouvez et louez des équipements professionnels auprès d’entreprises partout au Maroc.
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -106,7 +106,7 @@ export function Home() {
             accessibilityLabel="Rechercher un équipement" clearAccessibilityLabel="Effacer la recherche"
             style={{ flex: 1, backgroundColor: colors.surface, borderRadius: shape.control, borderWidth: 1, borderColor: colors.outlineVariant }}
             inputStyle={{ color: colors.onSurface, minWidth: 0 }} iconColor={colors.primary} placeholderTextColor={colors.onSurfaceVariant} />
-          <IconButton icon="arrow-right" mode="contained" containerColor={brand.heroAccent} iconColor={brand.hero}
+          <IconButton icon="arrow-right" mode="contained" containerColor={colors.primary} iconColor={colors.onPrimary}
             style={[ui.iconTarget, { borderRadius: shape.control }]} accessibilityLabel="Lancer la recherche" onPress={search} />
         </View>
       </View>
@@ -457,7 +457,7 @@ export function CompanyDetails({ id }: { id: number }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { backgroundColor: brand.hero, borderRadius: shape.hero, overflow: 'hidden' },
+  hero: { borderWidth: 1, borderRadius: shape.hero, overflow: 'hidden' },
   heroBody: { gap: 22, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -9 },
   cardContent: { padding: 20, gap: 11 },

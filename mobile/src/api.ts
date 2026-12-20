@@ -7,7 +7,7 @@ import type { User } from './types';
 declare const process: { env: { EXPO_PUBLIC_API_URL?: string } };
 
 const base = (process.env.EXPO_PUBLIC_API_URL || (Platform.OS === 'android' ? 'http://10.0.2.2:4000' : 'http://localhost:4000')).replace(/\/$/, '');
-export const mediaUri = (path: string) => base + path + (path.startsWith('/demo/') && path.endsWith('.jpg') ? '?v=photos-real-v1' : '');
+export const mediaUri = (path: string) => base + path + (path.startsWith('/demo/') && path.endsWith('.jpg') ? '?v=photos-real-v2' : '');
 export class ApiError extends Error {
   constructor(message: string, public status = 0, public field?: string) {
     super(message);

@@ -8,7 +8,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { api, ApiError, mediaUri, readToken, writeToken, type Request } from './api';
 import { AppContext, type Preference, useApp } from './app-state';
 import { cachedResources, readCache, rememberSearch, syncCachedResources, writeCache } from './local';
-import { brand, dark, light, shape, typography } from './theme';
+import { dark, light, shape, typography } from './theme';
 import { Activity, CompanyWorkspace, NeedDetails, Notifications, OfferDetails, ReservationDetails } from './activity';
 import { Finance, Maintenance } from './operations';
 import { Conversation, Messages } from './rental-tools';
@@ -40,7 +40,7 @@ export default function App() {
     Manrope700: require('../assets/fonts/Manrope-700.ttf'),
     Manrope800: require('../assets/fonts/Manrope-800.ttf'),
   });
-  const [preference, prefer] = useState<Preference>('system');
+  const [preference, prefer] = useState<Preference>('light');
   const [reduceMotion, setReduceMotion] = useState(false);
   const [loading, setLoading] = useState(true);
   const [online, setOnline] = useState(true);
@@ -102,7 +102,7 @@ export default function App() {
     });
     void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
     const motion = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    void readCache<Preference>('appearance').then((value) => { if (value) prefer(value); }).catch(() => {});
+    void readCache<Preference>('appearance-v2').then((value) => { if (value) prefer(value); }).catch(() => {});
     void readToken().then(async (record) => {
       if (!record) return;
       tokenRef.current = record.token;
@@ -191,11 +191,11 @@ export default function App() {
         },
         setPreference: (value) => {
           prefer(value);
-          void writeCache('appearance', value).catch(() => feedback('Préférence non enregistrée sur cet appareil.'));
+          void writeCache('appearance-v2', value).catch(() => feedback('Préférence non enregistrée sur cet appareil.'));
         },
       }}>
-        <StatusBar barStyle="light-content" />
-        <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: brand.header }}>
+        <StatusBar barStyle={theme.dark ? "light-content" : "dark-content"} />
+        <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
           <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: theme.colors.background }}>
           {(loading || (!fontsLoaded && !fontError)) ? <ActivityIndicator style={{ margin: 'auto' }} accessibilityLabel="Chargement de ResourceShare" /> :
             <Shell stack={stack} filters={filters} catalogKey={catalogKey}
@@ -231,18 +231,18 @@ function Shell({ stack, filters, catalogKey, feedbackBar }: {
   const active = stack[0].screen === 'tab' ? stack[0].name : undefined;
   if (user?.role === 'admin') return <View style={{ flex: 1 }}><Administration />{feedbackBar}</View>;
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <View style={{ backgroundColor: brand.header }}>
-      <Appbar.Header statusBarHeight={0} style={{ backgroundColor: brand.header, width: '100%', maxWidth: 1320,
+    <View style={{ backgroundColor: colors.surface, borderBottomWidth: 1, borderColor: colors.outlineVariant }}>
+      <Appbar.Header statusBarHeight={0} style={{ backgroundColor: colors.surface, width: '100%', maxWidth: 1320,
         alignSelf: 'center', paddingHorizontal: gutter, height: 68 }}>
-      {backable && <Appbar.BackAction color={brand.onHeader} style={ui.iconTarget} onPress={back} accessibilityLabel="Retour" />}
+      {backable && <Appbar.BackAction color={colors.onSurface} style={ui.iconTarget} onPress={back} accessibilityLabel="Retour" />}
       <BrandMark />
-      <Appbar.Content title={<Text variant="titleLarge" numberOfLines={1} style={{ color: brand.onHeader, letterSpacing: -0.5 }}>
+      <Appbar.Content title={<Text variant="titleLarge" numberOfLines={1} style={{ color: colors.onSurface, letterSpacing: -0.5 }}>
         {backable && route.screen !== 'tab' ? subtitles[route.screen] : 'ResourceShare'}
       </Text>} />
       {user ? <>
-        <Appbar.Action color={brand.onHeader} style={ui.iconTarget} icon="heart-outline" accessibilityLabel="Favoris" onPress={() => open({ screen: 'favorites' })} />
-        <Appbar.Action color={brand.onHeader} style={ui.iconTarget} icon="bell-outline" accessibilityLabel="Notifications" onPress={() => open({ screen: 'notifications' })} />
-      </> : !backable && <Button mode="contained" icon="login" buttonColor={brand.heroAccent} textColor={brand.header} onPress={() => open({ screen: 'auth' })}>Connexion</Button>}
+        <Appbar.Action color={colors.onSurface} style={ui.iconTarget} icon="heart-outline" accessibilityLabel="Favoris" onPress={() => open({ screen: 'favorites' })} />
+        <Appbar.Action color={colors.onSurface} style={ui.iconTarget} icon="bell-outline" accessibilityLabel="Notifications" onPress={() => open({ screen: 'notifications' })} />
+      </> : !backable && <Button mode="contained" icon="login" onPress={() => open({ screen: 'auth' })}>Connexion</Button>}
       </Appbar.Header>
     </View>
     <Navigation active={active} />

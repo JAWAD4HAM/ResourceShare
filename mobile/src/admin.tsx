@@ -3,7 +3,7 @@ import { BackHandler, Modal, Platform, Pressable, ScrollView, StyleSheet, View, 
 import { Appbar, Drawer, Searchbar, Switch, Text, useTheme } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAction, useApp, useLoad } from './app-state';
-import { brand, dateLabel, mad, states } from './theme';
+import { dateLabel, mad, states } from './theme';
 import { BrandMark, Button, ConnectionNotice, Entry, ErrorLine, Field, Metrics, Page, Panel, Pending, Photo, Section, State, Status,
   Title, WorkspaceHeader, layout, ui } from './ui';
 import type { Category, Resource } from './types';
@@ -53,15 +53,15 @@ export function Administration() {
       accessibilityLabel={sections[destination]} icon={icons[destination]} active={area === destination}
       onPress={() => navigate(destination)} />);
   return <>
-    <View style={{ backgroundColor: brand.header }}>
-      <Appbar.Header statusBarHeight={0} style={{ backgroundColor: brand.header, width: '100%', maxWidth: 1320, alignSelf: 'center',
+    <View style={{ backgroundColor: colors.surface, borderBottomWidth: 1, borderColor: colors.outlineVariant }}>
+      <Appbar.Header statusBarHeight={0} style={{ backgroundColor: colors.surface, width: '100%', maxWidth: 1320, alignSelf: 'center',
         paddingHorizontal: wide ? 36 : 16, height: 68 }}>
-      {!wide && (focus === undefined ? <Appbar.Action color={brand.onHeader} icon="menu" style={ui.iconTarget} accessibilityLabel="Ouvrir le menu d’administration"
-        onPress={() => setMenu(true)} /> : <Appbar.BackAction color={brand.onHeader} style={ui.iconTarget} accessibilityLabel="Retour à la liste"
+      {!wide && (focus === undefined ? <Appbar.Action color={colors.onSurface} icon="menu" style={ui.iconTarget} accessibilityLabel="Ouvrir le menu d’administration"
+        onPress={() => setMenu(true)} /> : <Appbar.BackAction color={colors.onSurface} style={ui.iconTarget} accessibilityLabel="Retour à la liste"
         onPress={() => setFocus(undefined)} />)}
       <BrandMark />
-      <Appbar.Content title={<Text variant="titleLarge" numberOfLines={1} style={{ color: brand.onHeader }}>Administration</Text>} />
-      <Appbar.Action color={brand.onHeader} icon="logout" style={ui.iconTarget} accessibilityLabel="Se déconnecter" disabled={!online || action.busy}
+      <Appbar.Content title={<Text variant="titleLarge" numberOfLines={1} style={{ color: colors.onSurface }}>Administration</Text>} />
+      <Appbar.Action color={colors.onSurface} icon="logout" style={ui.iconTarget} accessibilityLabel="Se déconnecter" disabled={!online || action.busy}
         onPress={() => confirm('Se déconnecter ?', 'Vous quitterez l’espace d’administration.',
           () => void action.run(logout), 'Me déconnecter')} />
       </Appbar.Header>

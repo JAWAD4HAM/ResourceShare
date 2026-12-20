@@ -36,10 +36,10 @@ export const light = {
     successContainer: '#e4f1d8', onSuccessContainer: '#285632',
     warningContainer: '#f9e8c5', onWarningContainer: '#735118',
     error: '#ad3136', onError: '#ffffff', errorContainer: '#fbe0df', onErrorContainer: '#7d2329',
-    background: '#f5f6f2', surface: '#ffffff', onBackground: '#172a23', onSurface: '#172a23',
-    surfaceVariant: '#edf0eb', onSurfaceVariant: '#53645b', outline: '#77877d', outlineVariant: '#dbe3db',
+    background: '#ffffff', surface: '#ffffff', onBackground: '#172a23', onSurface: '#172a23',
+    surfaceVariant: '#f5f6f5', onSurfaceVariant: '#53645b', outline: '#77877d', outlineVariant: '#dce3df',
     inverseSurface: '#172f28', inverseOnSurface: '#f4f8f3', inversePrimary: '#a5e3b0',
-    elevation: { level0: 'transparent', level1: '#f9faf7', level2: '#f2f5ef', level3: '#edf2ea', level4: '#e7eee4', level5: '#e0eade' },
+    elevation: { level0: 'transparent', level1: '#f8f9f8', level2: '#f4f6f4', level3: '#edf1ee', level4: '#e7ece8', level5: '#e1e7e3' },
   },
 };
 export const dark = {
@@ -79,10 +79,6 @@ export const stateTones: Partial<Record<string, Tone>> = {
   suspended: 'error', removed: 'error', refused: 'error', cancelled: 'error',
 };
 
-export const brand = {
-  header: '#132d25', onHeader: '#f2f7f0', headerMuted: '#c0d1c4',
-  hero: '#183a2d', onHero: '#ffffff', heroAccent: '#d2ee85', heroMuted: '#dce8d7',
-};
 export const mad = (cents: number | string) => Number(cents) / 100 === 0 ? '0 MAD' :
   new Intl.NumberFormat('fr-MA', { maximumFractionDigits: 2 }).format(Number(cents) / 100) + ' MAD';
 export const dateLabel = (date: string) => new Intl.DateTimeFormat('fr-MA', {

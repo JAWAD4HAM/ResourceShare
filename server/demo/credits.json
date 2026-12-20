@@ -1,277 +1,4 @@
 {
-  "/demo/betonniere.jpg": {
-    "title": "Cement mixer2.jpg",
-    "author": "User:Jacks Rache",
-    "license": "Public domain",
-    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:Cement_mixer2.jpg"
-  },
-  "/demo/projecteur.jpg": {
-    "title": "Projektor PGD2870W firmy Sharp.jpg",
-    "author": "http://muzyczny.pl",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Projektor_PGD2870W_firmy_Sharp.jpg"
-  },
-  "/demo/perceuse.jpg": {
-    "title": "CordlessDrill.jpg",
-    "author": "Greg Hume",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:CordlessDrill.jpg"
-  },
-  "/demo/utilitaire.jpg": {
-    "title": "2018 Ford Transit Custom 300 Base 2.0 facelift.jpg",
-    "author": "Vauxford",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:2018_Ford_Transit_Custom_300_Base_2.0_facelift.jpg"
-  },
-  "/demo/salle.jpg": {
-    "title": "Modern Meeting Room.jpg",
-    "author": "Iveta Manukyan",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Modern_Meeting_Room.jpg"
-  },
-  "/demo/excavatrice.jpg": {
-    "title": "Mini excavator.jpg",
-    "author": "Killarnee",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Mini_excavator.jpg"
-  },
-  "/demo/generator.jpg": {
-    "title": "Engine Generator Cart.jpg",
-    "author": "Kristoferb",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Engine_Generator_Cart.jpg"
-  },
-  "/demo/compactor.jpg": {
-    "title": "Plate compactor.jpg",
-    "author": "Mr.checker",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Plate_compactor.jpg"
-  },
-  "/demo/scaffold.jpg": {
-    "title": "Metal scaffold.jpg",
-    "author": "Mk2010",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Metal_scaffold.jpg"
-  },
-  "/demo/compressor.jpg": {
-    "title": "AirCompressorHusky.JPG",
-    "author": "GK tramrunner229",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:AirCompressorHusky.JPG"
-  },
-  "/demo/laptop.jpg": {
-    "title": "Lenovo Ideapad 3 20240401 121836.jpg",
-    "author": "Nasenber3",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Lenovo_Ideapad_3_20240401_121836.jpg"
-  },
-  "/demo/monitor.jpg": {
-    "title": "Monitor-Eizo-CG277-BK-27inches-01.jpg",
-    "author": "CEphoto, Uwe Aranas",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Monitor-Eizo-CG277-BK-27inches-01.jpg"
-  },
-  "/demo/printer.jpg": {
-    "title": "Toshiba e-studio 6529a Printer at Huron University College.jpg",
-    "author": "Gogerr",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Toshiba_e-studio_6529a_Printer_at_Huron_University_College.jpg"
-  },
-  "/demo/camera.jpg": {
-    "title": "Lumix G1-IMG 2436.jpg",
-    "author": "Rama",
-    "license": "CC BY-SA 2.0 fr",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:Lumix_G1-IMG_2436.jpg"
-  },
-  "/demo/speakers.jpg": {
-    "title": "Pa system.jpg",
-    "author": "Chris Tan",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Pa_system.jpg"
-  },
-  "/demo/lighting.jpg": {
-    "title": "LDI-rogue-rig.jpg",
-    "author": "Lumenbuddha",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:LDI-rogue-rig.jpg"
-  },
-  "/demo/canopy.jpg": {
-    "title": "High peak frame tent.JPG",
-    "author": "Don Williams",
-    "license": "Public domain",
-    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:High_peak_frame_tent.JPG"
-  },
-  "/demo/banquet.jpg": {
-    "title": "Folding table and chairs (3356667238).jpg",
-    "author": "Dennis Wong from Hong Kong, Hong Kong",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Folding_table_and_chairs_(3356667238).jpg"
-  },
-  "/demo/tractor.jpg": {
-    "title": "Ford 5030 tractor.jpg",
-    "author": "Andrevruas",
-    "license": "CC BY 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Ford_5030_tractor.jpg"
-  },
-  "/demo/pump.jpg": {
-    "title": "Water pumping machine.jpg",
-    "author": "Anniwinner",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Water_pumping_machine.jpg"
-  },
-  "/demo/cultivator.jpg": {
-    "title": "HondaTiller.jpg",
-    "author": "Auteur indiqué sur Wikimedia Commons",
-    "license": "Public domain",
-    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:HondaTiller.jpg"
-  },
-  "/demo/sprayer.jpg": {
-    "title": "Folded spray boom.jpg",
-    "author": "Chafer Machinery",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Folded_spray_boom.jpg"
-  },
-  "/demo/forklift.jpg": {
-    "title": "Forklift.jpeg",
-    "author": "Mdornseif",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Forklift.jpeg"
-  },
-  "/demo/palletjack.jpg": {
-    "title": "Pompwagen.jpg",
-    "author": "Sterkebak",
-    "license": "CC BY 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Pompwagen.jpg"
-  },
-  "/demo/welder.jpg": {
-    "title": "Mig wielder.jpg",
-    "author": "Luke Haggart",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Mig_wielder.jpg"
-  },
-  "/demo/bandsaw.jpg": {
-    "title": "Metal cutting bandsaw (01) mod1.jpg",
-    "author": "S.J. de Waard",
-    "license": "CC BY 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
-    "source": "https://commons.wikimedia.org/wiki/File:Metal_cutting_bandsaw_(01)_mod1.jpg"
-  },
-  "/demo/scrubber.jpg": {
-    "title": "Floor scrubbers.jpg",
-    "author": "Z22",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Floor_scrubbers.jpg"
-  },
-  "/demo/vacuum.jpg": {
-    "title": "Numatic George GVE-370 Wet & Dry Vacuum Cleaner Hoover Shop-Vac 3-in-1 with Box and Attachments.webp",
-    "author": "Jettmuss",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:Numatic_George_GVE-370_Wet_%26_Dry_Vacuum_Cleaner_Hoover_Shop-Vac_3-in-1_with_Box_and_Attachments.webp"
-  },
-  "/demo/washer.jpg": {
-    "title": "Högtryckstvätt - Pressure washer - Ystad-2011.jpg",
-    "author": "Foto: Jonn Leffmann",
-    "license": "CC BY 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:H%C3%B6gtryckstv%C3%A4tt_-_Pressure_washer_-_Ystad-2011.jpg"
-  },
-  "/demo/fridge.jpg": {
-    "title": "Academic Refrigerator at RIT (52379779748).jpg",
-    "author": "Justine M",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Academic_Refrigerator_at_RIT_(52379779748).jpg"
-  },
-  "/demo/catering.jpg": {
-    "title": "Elektrický chafing.jpg",
-    "author": "Pohled 111",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Elektrick%C3%BD_chafing.jpg"
-  },
-  "/demo/coffee.jpg": {
-    "title": "Espresso machine in café.jpg",
-    "author": "MichalPL",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Espresso_machine_in_caf%C3%A9.jpg"
-  },
-  "/demo/office.jpg": {
-    "title": "Coworking space S2M Utrecht, the Netherlands.jpg",
-    "author": "21st Innovator",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:Coworking_space_S2M_Utrecht,_the_Netherlands.jpg"
-  },
-  "/demo/conference.jpg": {
-    "title": "Finlandia Hall conference room.jpg",
-    "author": "WanderingTrad",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Finlandia_Hall_conference_room.jpg"
-  },
-  "/demo/refrigerated-van.jpg": {
-    "title": "2006-2014 Refrigerated Opel Vivaro (fl).jpg",
-    "author": "BarnCas",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:2006-2014_Refrigerated_Opel_Vivaro_(fl).jpg"
-  },
-  "/demo/pickup.jpg": {
-    "title": "Suzuki Carry 1989.jpg",
-    "author": "S-8500",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:Suzuki_Carry_1989.jpg"
-  },
-  "/demo/exam-table.jpg": {
-    "title": "A typical examination room and exam table in a doctor's office. 03.jpg",
-    "author": "Harrison Keely",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:A_typical_examination_room_and_exam_table_in_a_doctor%27s_office._03.jpg"
-  },
-  "/demo/monitor-medical.jpg": {
-    "title": "Monitor (medical).jpg",
-    "author": "Pflegewiki-User Würfel",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:Monitor_(medical).jpg"
-  },
-  "/demo/catalog-hero.jpg": {
-    "title": "Wilson Warehouse Forklifts 2016 Baton Rouge Louisiana.jpg",
-    "author": "TLSuda",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Wilson_Warehouse_Forklifts_2016_Baton_Rouge_Louisiana.jpg"
-  },
   "/demo/scissor-lift.jpg": {
     "title": "JCB S1930E Scissor Lift at Rajiv Gandhi International Airport, hyderabad.jpg",
     "author": "Wasiul Bahar",
@@ -336,31 +63,73 @@
     "source": "https://commons.wikimedia.org/wiki/File:Olympus-BX61-fluorescence_microscope.jpg"
   },
   "/demo/portable-toilet.jpg": {
-    "title": "Porta Potty by David Shankbone.jpg",
-    "author": "David Shankbone",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:Porta_Potty_by_David_Shankbone.jpg"
+    "title": "Vesuvius - portable toilets - Sebach - toilettes",
+    "author": "ell brown",
+    "license": "BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://www.flickr.com/photos/39415781@N06/7624324042"
   },
   "/demo/laser-level.jpg": {
-    "title": "Laser-Level.jpg",
-    "author": "Billbeee at English Wikipedia",
-    "license": "CC BY 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
-    "source": "https://commons.wikimedia.org/wiki/File:Laser-Level.jpg"
+    "title": "20191019-NRCS-LSC-0299",
+    "author": "USDAgov",
+    "license": "PDM 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://www.flickr.com/photos/41284017@N08/49470290761"
   },
   "/demo/leaf-blower.jpg": {
-    "title": "Stihlblowers.jpg",
-    "author": "Browning031 at English Wikipedia",
-    "license": "Public domain",
-    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-    "source": "https://commons.wikimedia.org/wiki/File:Stihlblowers.jpg"
+    "title": "Leaf Blowers 17",
+    "author": "hectorir",
+    "license": "BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://www.flickr.com/photos/30806435@N04/4117329407"
   },
   "/demo/mobile-crane.jpg": {
-    "title": "20100225-Liebherr LTM 1200-5.jpg",
-    "author": "© 2010 K. Krallis, SV1XV",
+    "title": "Mobile Crane",
+    "author": "The Magic Tuba Pixie",
+    "license": "BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "source": "https://www.flickr.com/photos/34017082@N06/8358788581"
+  },
+  "/demo/betonniere.jpg": {
+    "title": "Cement mixer2.jpg",
+    "author": "User:Jacks Rache",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Cement_mixer2.jpg"
+  },
+  "/demo/excavatrice.jpg": {
+    "title": "Mini excavator.jpg",
+    "author": "Killarnee",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Mini_excavator.jpg"
+  },
+  "/demo/perceuse.jpg": {
+    "title": "CordlessDrill.jpg",
+    "author": "Greg Hume",
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:20100225-Liebherr_LTM_1200-5.jpg"
+    "source": "https://commons.wikimedia.org/wiki/File:CordlessDrill.jpg"
+  },
+  "/demo/projecteur.jpg": {
+    "title": "Projektor PGD2870W firmy Sharp.jpg",
+    "author": "http://muzyczny.pl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Projektor_PGD2870W_firmy_Sharp.jpg"
+  },
+  "/demo/salle.jpg": {
+    "title": "Modern Meeting Room.jpg",
+    "author": "Iveta Manukyan",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Modern_Meeting_Room.jpg"
+  },
+  "/demo/utilitaire.jpg": {
+    "title": "2018 Ford Transit Custom 300 Base 2.0 facelift.jpg",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:2018_Ford_Transit_Custom_300_Base_2.0_facelift.jpg"
   }
 }
